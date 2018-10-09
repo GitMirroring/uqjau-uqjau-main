@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+
+# -------------------------------------------------------------------- 
+# Synopsis: If 'safe', convert "#!" shebang to '!#/usr/bin/env INTERPRETER'
+# -------------------------------------------------------------------- 
+
+## provincial script due to ~/iBASHrc/svars/misc.shinc 
+
+ourname=${0##*/}
+
+eval "$(_29r_dirdefs)"
+
+source ~/iBASHrc/svars/misc.shinc
+set -eu
+  # 
+cd ${1:-_29r}
+(set -x;: $PWD; sleep 4)
+find "$@" -regex   ${_ignore_find_regex_array[0]} \
+  -prune -o -regex ${_ignore_find_regex_array[1]} \
+  -prune -o -regex ${_ignore_find_regex_array[2]} \
+  -prune -o -type f -print |
+while read f
+do 
+  perl  -ne '
+    # This perl script prints pathnames for files that need to be fixed
+
+    if ($ARGV =~ m{\.'$ourname'-bak} )
+    {
+      close $ARGV;
+      next;
+    }
+
+    if ($.== 1 && m{^#!\s*/} && ( ! m{/usr/bin/env |/bin/(false|true)})) 
+    { 
+      if (! m{#!\s*/bin/env} )
+      {
+        if (m{#!\s*(\S+)\s+(\S+)})
+        { 
+          # conversion not safe since interpreter has an arg
+          close $ARGV;
+          next; 
+        }
+      }
+
+      print "$ARGV\n"; 
+        # This is a file to fix.
+      close $ARGV;
+    }
+           ' $f
+done |
+xargs -n1 \
+perl -i.${ourname}-bak  -ne '
+  # These files get "in-place-edited".
+
+  if ($.== 1) 
+  {
+    chomp($line = $_);
+    print STDERR "fixing:$ARGV:[$line]\n";
+
+    if (m{#!\s*(\S+)(\s+(\S*))?})
+    {
+      $arg = $3;
+        # as in -ex  or 'bash' for "#!/bin/env bash"
+      $pathname = $1;
+        # as in /usr/bin/perl
+
+      if ($pathname eq "/bin/env")
+      {
+        $argout = $arg;
+      }
+      else
+      {
+        if ($arg)
+        {
+          print STDERR "ERROR: interpreter has an arg:$ARGV:[$line]\n";
+          print;
+          next;
+        }
+
+        # $arg is ""
+
+        ($argout = $pathname ) =~ s~.*/~~;
+          # basename of $pathname
+      }
+      printf "#!/usr/bin/env %s\n",$argout;
+    }
+    else
+    {
+       print STDERR "ERROR:$ARGV:[$line]\n";
+       print;
+       next;
+    }
+
+    print STDERR "\n";
+  }
+  else
+  { 
+    # lines 2, through eof not chgd
+    print; 
+  }
+                            '

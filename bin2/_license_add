@@ -1,0 +1,216 @@
+#!/usr/bin/env bash
+# IMP: minimize dependencies for this script, and do not use any m4 macros to
+# build this script, since it is used by _m4 (chicken/egg issue)
+
+set -ue
+ourname=${0##*/}
+
+# --------------------------------------------------------------------
+# Synopsis: "In place" edits scripts, inserting software license header 
+#   within hard coded delimiters w/in script.
+# --------------------------------------------------------------------
+# Usage: 
+#   $ourname FILE [FILE2 FILE3 ...]
+#      or 
+#   $ourname < STDIN_SRC > STDOUT_DEST
+# --------------------------------------------------------------------
+
+# -------------------------------------------------------------------- 
+# "token blocks" that are expanded ( unless already expanded ).
+#
+#   In examples below "." stands for  a char like 
+#   '#' or '%', and must be in column 1.
+# -------------------------------------------------------------------- 
+
+  # group license:
+  #   . == Software License ==
+  #   . ---
+  # 
+  # standalone license:
+  #   . -- Software License --
+  #   . ---
+
+# -------------------------------------------------------------------- 
+# summary of design:
+# -------------------------------------------------------------------- 
+  # Write work to tempfile, compare results w/orig.
+  # Only write to if diff found.
+
+  # Deduce comment style (shell or tex) from 1st char on starting
+  # delimiter line.
+
+  # Assume no blank lines above and below license.
+
+  # Get list of files to process from cli args.
+
+  # Abort on any error.
+
+# ====================================================================
+# RCS INFORMATION (do not touch fields bounded by $)
+# --------------------------------------------------------------------
+#     $Date: 2013/08/23 15:47:11 $   (GMT)
+# $Revision: 1.5 $
+#   $Author: rodmant $ (aka last changed by)
+#   $Locker: rodmant $
+#   $Source: /usr/local/7Rq/package/cur/main-2010.11.26/bin2/RCS/_license_add,v $
+#      $Log: _license_add,v $
+#      Revision 1.5  2013/08/23 15:47:11  rodmant
+#      *** empty log message ***
+#
+#      Revision 1.2  2012/02/04 16:22:00  rodmant
+#      *** empty log message ***
+#
+# --------------------------------------------------------------------
+
+# ====================================================================
+# Copyright (c) 2012 Tom Rodman <Rodman.T.S@gmail.com>
+# --------------------------------------------------------------------
+
+# == Software License ==
+# This file is part of uqjau.
+#
+# uqjau is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# uqjau is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with uqjau.  If not, see <http://www.gnu.org/licenses/>.
+# ---
+
+# ####################################################################
+# Main procedure.
+#   script start
+# ####################################################################
+
+# main
+{
+
+## get license text:
+_stand_alone_="# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <http://www.gnu.org/licenses/>."
+
+_group_lic="# This file is part of uqjau.
+#
+# uqjau is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# uqjau is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with uqjau.  If not, see <http://www.gnu.org/licenses/>."
+
+edit()
+{ perl -ne '
+  BEGIN 
+  { $stand_alone_license_id="-- Software License --";
+          $group_license_id="== Software License ==";
+
+    $_stand_alone_ ="'"$_stand_alone_"'";
+    $_group_lic ="'"$_group_lic"'";
+  }
+
+  if ($x = (m{^\S\s+$stand_alone_license_id\s*$} .. 
+            m{(^|\s*)---\s*$}) )
+  { # $x == 1 for 1st line
+    # for last line $x contains  "E0"
+    if ($x == 1)
+    { $dlim = substr($_,0,1);
+      $_stand_alone_ =~ s/^./$dlim/mg;
+
+      if ($dlim eq ":")
+      {
+        $_stand_alone_ =~ s/$/\r/mg;
+          # unix2dos
+      }
+
+      print;
+      print "$_stand_alone_\n";
+    }
+    elsif ($x =~ /E/)
+    { print; }
+  }
+  elsif ($y = (m{^\S\s+$group_license_id\s*$} .. 
+            m{(^|\s*)---\s*$}) )
+  { # $y == 1 for 1st line
+    # for last line $y contains  "E0"
+    if ($y == 1)
+    { $dlim = substr($_,0,1);
+      $_group_lic =~ s/^./$dlim/mg;
+
+      if ($dlim eq ":")
+      {
+        $_stand_alone_ =~ s/$/\r/mg;
+          # unix2dos
+      }
+
+      print;
+      print "$_group_lic\n";
+    }
+    elsif ($y =~ /E/)
+    { print; }
+  }
+  else
+  { print;}
+
+  END 
+  { $err = 0 + $x + $y;
+    print STDERR "err: $err\n" if $err;
+    $? = $err;
+  }
+  ' "$@"
+}
+
+## start:
+
+[[ $# = 0 ]] &&
+{ # act as filter since no args given
+  edit || exit $?; 
+} ||
+{ # process files on commandline
+  tmpf0=$(mktemp /tmp/$ourname.XXXXXXXXX)
+  trap 'rm -f $tmpf0' EXIT
+
+  ## begin work
+  for f; do
+    edit $f > $tmpf0 ||
+    { _stat=$?
+      echo $ourname:ERROR while on \[$f] >&2
+      exit $_stat
+    }
+
+    diff -q $f $tmpf0 &>/dev/null ||
+    { cat $tmpf0 > $f
+      echo $ourname: updated \[$f] >&2
+    }
+  done
+}
+
+# ==================================================
+# main done.
+# ==================================================
+: dropping through to main end #set -x makes this echo
+exit 0
+
+#main end
+}

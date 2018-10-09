@@ -1,0 +1,140 @@
+# ====================================================================
+# Copyright (c) 2010 Tom Rodman <Rodman.T.S@gmail.com>
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+# --------------------------------------------------------------------
+
+# ====================================================================
+# RCS INFORMATION (do not touch fields bounded by $)
+# --------------------------------------------------------------------
+#     $Date: 2010/10/23 12:34:46 $   (GMT)
+# $Revision: 1.10 $
+#   $Author: rodmant $ (aka last changed by)
+#   $Locker: rodmant $
+#   $Source: /usr/local/7Rq/package/cur/main/lib/sh/RCS/help_from_header.shinc._m4,v $
+#      $Log: help_from_header.shinc._m4,v $
+#      Revision 1.10  2010/10/23 12:34:46  rodmant
+#      *** empty log message ***
+#
+#      Revision 1.1  2010/10/23 12:33:59  rodmant
+#      Initial revision
+#
+#      Revision 1.9  2010/09/15 00:30:47  rodmant
+#      *** empty log message ***
+#
+#      Revision 1.8  2010/09/14 03:02:49  rodmant
+#      *** empty log message ***
+#
+#      Revision 1.7  2010/09/14 00:55:30  rodmant
+#      *** empty log message ***
+#
+#      Revision 1.6  2010/09/13 23:27:52  rodmant
+#      *** empty log message ***
+#
+#      Revision 1.5  2010/09/12 18:16:05  rodmant
+#      *** empty log message ***
+#
+#      Revision 1.4  2010/09/12 17:17:48  rodmant
+#      *** empty log message ***
+#
+#      Revision 1.3  2010/09/12 17:16:51  rodmant
+#      *** empty log message ***
+# --------------------------------------------------------------------
+
+help_from_header()
+{
+  # -------------------------------------------------------------------- 
+  # Synopsis: read our own header/script title, block to show help
+  # -------------------------------------------------------------------- 
+
+  # quality: partly an exercise in perl - not entirely thought out or mature (Oct 2010)
+
+  local file=${1:-$0}
+  local file_basename=${file##*/}
+
+  ourname=$file_basename \
+  perl -ne '
+    BEGIN { $ourname = $ENV{ourname} ; }
+
+    if ( $x = (
+
+      m{^\s*\#\s*
+        (
+          Synopsis|Environment|Env|Description|Usage|Files|Examples|
+          Error codes|
+          Logs|
+          Inputs|Outputs
+          Globals
+        )
+        :
+      }x
+      .. 
+      m{
+        ^\s*\#\s+
+        (
+          ----
+            # one supported conventional border, to indicate end of field
+          |
+          \$\w+:
+            # assume is svn keyword, so end of field
+          |
+          \w*?
+            # possible begining of new fieldname
+          (
+            (?<!(opsis|ption|Usage|Files)) && 
+              # Constant width neg look behind,
+              # intended to match a new field, but not
+              #   Synopsis|Description|Usage|Files
+            (?<!(Env)) &&
+            (?<!(Environment)) &&
+            (?<!(Examples)) &&
+            (?<!(Description))
+            (?<!(Error codes))
+            (?<!(Logs))
+            (?<!(Inputs))
+            (?<!(Outputs))
+            (?<!(Globals))
+          ):\s
+        )
+        |^\s*$
+           # OOPS last ditch/airbag, matches blank line beyond title block
+       }x
+    )
+    )
+    {
+      s~^# ?~~;
+      s~\$ourname~$ourname~g;
+
+      if ($x eq "1")
+        # new field "header"
+        {print;}
+      elsif ($x =~ /E/)
+        # end of field
+        { print "\n" unless ($last_was_empty_line);}
+      else
+        # continuation after header
+        { 
+          $last_was_empty_line = m{^\s*$};
+          print; 
+        }
+    }
+
+  ' <$file
+}
+
+_help()
+{
+  help_from_header
+  help ${1+"$@"}
+}

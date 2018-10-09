@@ -1,0 +1,10 @@
+* Changes in [2013-10]
+** Bug Fixes
+
+  Synopsis blocks added to functions in fileutils-misc.shinc, bash_common.shinc
+
+  _synopsis-scripts finds more synopsis blocks, and output is less confusing
+
+** New
+
+  Added 'perl5' perl module lib package

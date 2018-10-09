@@ -1,0 +1,330 @@
+#!/usr/bin/env bash
+
+# TBD
+# bug?: is main-2010.11.26/doc/script/examples getting installed?!
+
+# -------------------------------------------------------------------- 
+# Synopsis: 
+#   install:  make (symbolic links) or rm (symbolic links) for a _29r package
+#   _pk:      tar an entire package
+#   _install: special mkdirs, and symbolic links only for 'main' package,
+#             then all steps for normal install
+# -------------------------------------------------------------------- 
+# assumption: CWD contains $ourname; we are in top level dir for a package,
+#   must invoke as ./$ourname
+#
+# TBD: validate help below:
+# Usage: ./install [-dbf]
+#   ./install == install the package
+# Usage: ./_install [-dbf]
+#   ./_install ==  install only the "main" package
+#   Options (also applies to ./install?):
+#     -b        batch mode (non interactive)
+#     -d        delete the package
+#     -f        setup symbolic links for the tools even if ctime is not fresh. 
+#               Default is to restrict symbolic links creation to files w/recent ctime 
+# Usage: ./_pkg [-R] [-l DIR_PATHNAME_FOR_TAR_CREATE]
+#   ./_pkg == tar up the package
+#      # DIR_PATHNAME_FOR_TAR_CREATE dir created if needed
+#     -R        package rough code also
+
+## Parts of script assume CWD static, be weary when you add 'cd' commands.
+## ( notice the (../) relative PATHs )
+
+# --------------------------------------------------------------------
+# $Source: /usr/local/7Rq/package/cur/main-2010.11.26/bin2/RCS/pk-install1._m4,v $
+# $Date: 2012/01/22 00:14:01 $ GMT    $Revision: 1.35 $
+# --------------------------------------------------------------------
+
+# ====================================================================
+# Copyright (c) 2010, 2011, 2012 _Tom_Rodman_email
+# --------------------------------------------------------------------
+
+# == Software License ==
+# This file is part of uqjau.
+#
+# uqjau is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# uqjau is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with uqjau.  If not, see <http://www.gnu.org/licenses/>.
+# ---
+
+set -eu
+ourname=${0##*/}
+#ourdir=$(cd ${0%/$ourname}; pwd -P)
+
+# ==================================================
+# Process optional parameters.
+# ==================================================
+opt_true=1 OPTIND=1
+unset OPT_d OPT_b OPT_l OPT_w OPT_R
+while getopts :fRdbl: opt_char
+do
+   # Check for errors.
+   case $opt_char in
+     \?) >&2 echo $ourname: unsupported option \(-$OPTARG\)
+         # echo;help
+         exit 3;
+     ;;
+     :) >&2 echo $ourname: missing argument for option \(-$OPTARG\)
+         exit 3;
+     ;;
+   esac
+
+   case ${OPTARG:-} in
+     -*)
+       echo $ourname: [$OPTARG] not supported as arg to [-$opt_char]
+       echo \ \ since it begins with -.
+       # echo;help
+       exit 3
+     ;;
+   esac
+
+   # save info in an "OPT_*" env var.
+   eval OPT_${opt_char}="\"\${OPTARG:-$opt_true}\""
+done
+shift $(( $OPTIND -1 ))
+unset opt_true opt_char
+
+[[ -n ${OPT_f:-} ]] || { recent_ctime=1 ctime_minutes=20; }
+  # restrict symbolic links creation to files w/recent ctime unless '-f' switch present
+
+[[ -n ${OPT_R:-} ]] && { NoShowRuf=""; } || { NoShowRuf="yeah do not show ruf stuff"; }
+
+if test $0 != ./install -a $0 != ./_install -a $0 != ./_pkg
+then
+  echo "$ourname:ERROR: our basename should be [install] or [_install] or [_pkg]" >&2
+  exit 4
+fi
+
+if test "$(set -e;cd ../../; basename $(pwd))" != package
+then
+  echo  "$ourname:ERROR: expecting ../../ dir to be named package" >&2
+  exit 4
+fi
+
+_rev=$(cd ..;echo ${PWD##*/})
+  # typical value "cur"
+
+if [[ $ourname = _pkg ]]; then  #{
+  # ******************************************************************** 
+  # tar up the package
+  #   and then exit
+  # ******************************************************************** 
+  package=${PWD##*/}
+  tar_dir=${OPT_l:-$(mktemp -d /tmp/$ourname.XXXXXXXX)}
+  mkdir -p "$tar_dir"
+  archive="$tar_dir/$package.tar.gz"
+
+  egrep_exclude_file=$(mktemp /tmp/${ourname}-egrep.XXXXXXXXXX)
+  (
+  cd ..
+  pwd
+  sed -e 's~^ *~~' >$egrep_exclude_file <<\__eohd
+  /(\.(svn|git)|RCS|autom4te.cache|@(dev|hold|archive|burn))(/|$)
+  /\.updaterc$|,V(n|[0-9]+)([,.]|$)
+  \.(sw[op]|orig)$
+  main.*/etc/dirdefs$
+  main.*/etc/_pkg-exclude$
+  main.*/etc/dirdefs\.perl$
+__eohd
+
+  [[ -n ${NoShowRuf:-} ]] &&
+  echo '/(@in-work|noshar|ruf)($|/)' >> $egrep_exclude_file || :
+
+  local_exclude=main/etc/$ourname-exclude
+  test -s "$local_exclude" || local_exclude=""
+
+  find $package|
+    egrep -v -f $egrep_exclude_file ${local_exclude+-f $local_exclude} |
+      tar --no-recursion -T - -zcf $archive 
+  ) || exit $?
+  rm -f $egrep_exclude_file
+  ls -log "$archive"
+  echo
+
+  ## - we exit here - ##
+  exit 0
+#}
+fi
+
+# #################################################################### 
+# install (symbolic links) or delete (symbolic links)
+#   assumes packages untarred already
+# #################################################################### 
+
+ _commands=../../../commands/$_rev
+_scommands=../../../scommands/$_rev
+
+case "${OPT_d:-}" in
+  1)
+    export poss_delete_sw=-d
+    action=delete
+  ;;
+  *)
+    action=install
+    # ==================================================================== 
+    #  preliminary steps for install
+    # ==================================================================== 
+    our_dirname=${PWD##*/}
+    our_pkg_name=${our_dirname%-*} 
+      # delete version suffix from dir to get package name
+      # ig "jobs-0.51" becomes "jobs"
+
+    # --
+    # support install of packages that do not have -* suffix; these would
+    # not get a symbolic link ( ie [[ $our_dirname = $our_pkg_name ]] is true ).
+
+    [[ $our_dirname = $our_pkg_name ]] ||
+      ( set -e
+        cd ..
+        [[ ! -L $our_pkg_name && -d $our_pkg_name ]] &&
+        { 
+          mkdir -p @burn
+          set -x
+          mv $our_pkg_name \@burn/${our_pkg_name}.renamed-$(date '+%y%m%d%H%M') || exit $?; 
+          set +x
+        } ||
+        { rm -f $our_pkg_name; [[ -e $our_pkg_name ]] &&
+          { echo $ourname:ERROR: could not remove $our_pkg_name >&2; exit 1; } || :
+        }
+        ln -sf $our_dirname $our_pkg_name || exit $?
+      )
+      # pathnames in scripts use *versionless* package names
+
+    if [[ $ourname = _install ]]; then
+      _main=${PWD##*/}
+        # by def we are in package main or main-VERSIONHERE
+
+      mkdir -p ../../../{lib,libp,commands,pcommands,scommands}/$_rev
+
+      echo $ourname: in [$_commands], setting up _cinst and sym links to _cinst  >&2
+      ln -sf ../../package/$_rev/$_main/bin/_cinst $_commands
+      ln -sf ../../package/$_rev/$_main/bin/_cinst $_commands/_Cinst
+      ln -sf ../../package/$_rev/$_main/bin/_cinst $_commands/_linst
+      ln -sf ../../package/$_rev/$_main/bin/_cinst $_commands/_lpinst
+      ln -sf ../../package/$_rev/$_main/bin/_cinst $_commands/_pcinst
+
+      (cd ../../..;ln -sf scommands/$_rev/_29r_env_user_setup readme.sh)
+        ## broken
+    fi
+
+    ## IMP: no exit here, so rest of steps, same as normal install
+  ;;
+esac
+
+# ==================================================================== 
+# setup symbolic links for these _29r subdirs:
+#   commands, scommands,  lib, libp, pcommands
+# ==================================================================== 
+
+PATH=$(cd $_commands; pwd -P):$PATH
+  # so we find correct instance of _cinst, _Cinst, and _linst
+#which _cinst; exit
+unset _commands _rev _main
+
+package=$( pwd -P )
+
+# ignore/skip:
+#   files startng with ','
+#   files ending in VN
+#   file w/names like "r54"
+#   files containing ",buud," or "readme"
+#   
+#   vim swap files
+#   *._m4 files
+# 
+#   dirs: @test, @archive, etc, examples, RCS, @burn, sbin
+
+set -eu
+
+_find_tools_for() {
+
+    local dirspec=$1
+
+    find . \
+        -name .git -prune -o \
+        ${recent_ctime+-cmin -${ctime_minutes}} \
+        -not -regex ".*/\(etc\|@test\|@archive\|@hold\|scratch\|examples\|RCS\|@burn\|sbin\)/.*" \
+        -not -type d  \
+        -path "$dirspec" \
+        -not -regex ".*\.\(_m4\|sw[jklmnop]\)" \
+        -not -regex ".*\(VN\)\|.*/,.*" \
+        -not -regex ".*\(,buud,\|readme\).*\|.*/\(\.updaterc\|\.gitignore$\|r[0-9]+\)" \
+        -print
+    
+    # sbin excluded above since commands there are to be invoked w/o use of symbolic link
+}
+
+## display package
+echo $ourname: $package files:
+
+_find_tools_for '*'
+echo
+
+batch_mode=${OPT_b:-}
+if test -n "${batch_mode:-}";then
+  #(set -x;sleep 1)
+  :
+else
+  read -p 'install?: [y]/n > ' ans
+  [[ ${ans:-y} == [yY] ]] || exit
+fi
+
+# -------------------------------------------------------------------- 
+# load 4 package lists to bash array 'tools_by_dir'
+#    - tools_by_dir[0]: .../bin2/ tools for main 'scommands' dir ; installer[0]=_cinst
+#    - tools_by_dir[1]: .../bin/ tools for main 'commands' dir ;   installer[1]=_Cinst
+#    - tools_by_dir[2]: .../lib/ tools for main 'lib' dir      ;   installer[2]=_linst
+#    - tools_by_dir[3]: .../pbin/ meta tools to support _29r;      installer[3]=_pinst
+# -------------------------------------------------------------------- 
+
+
+tools_by_dir[0]=$( _find_tools_for "*/bin2/*") || exit $?
+installer[0]=_cinst
+
+tools_by_dir[1]=$( _find_tools_for "*/bin/*")  || exit $?
+installer[1]=_Cinst
+
+tools_by_dir[2]=$( _find_tools_for "*/lib/*")  || exit $?
+installer[2]=_linst
+
+tools_by_dir[3]=$( _find_tools_for "*/pbin/*") || exit $?
+installer[3]=_pcinst
+
+tools_by_dir[4]=$( _find_tools_for "*/libp/*") || exit $?
+installer[4]=_lpinst
+
+echo
+echo $ourname: set up symb links for tools below $package:
+echo "  (listing each tool name just *prior* to setup)"
+i=0
+for tools in "${tools_by_dir[@]}"; do
+
+  oIFS=$IFS
+  IFS=$'\n'
+  for f in $tools ;do
+    echo "     $f"
+    (
+    set -e
+    cd "${f%/*}"
+    F=$(basename $f)
+    ${installer[$i]} ${poss_delete_sw:-} "$F" || kill -s PIPE $$
+      # where ${installer[$i]} is one of _cinst, _Cinst, _linst ...
+    ) || exit $?
+  done
+  IFS=$oIFS
+  let i++ || :
+
+done
+echo
+
+exit 0

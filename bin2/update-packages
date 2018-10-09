@@ -1,0 +1,173 @@
+#!/usr/bin/env bash
+
+# Synopsis: rsyncs $ref_user@$ref_host:$ref_dir to $_29r's parent dir
+#   on local host.  These env vars are read from $_29eloc/${ourname}rc.
+#---------------------------------------------------------------------
+# Usage: $ourname [-t]
+#   -t      dry run only
+
+set -eu
+ourname=${0##*/}
+
+# ====================================================================
+# Copyright (c) 2009, 2010 Tom Rodman <Rodman.T.S@gmail.com>
+# --------------------------------------------------------------------
+
+# == Software License ==
+# This file is part of uqjau.
+#
+# uqjau is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# uqjau is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with uqjau.  If not, see <http://www.gnu.org/licenses/>.
+# ---
+
+# ==================================================
+# Process optional parameters.
+# ==================================================
+
+opt_true=1 OPTIND=1
+  # OPTIND=1 only needed for 2nd and subsequent getopt invocations
+  # since shell's start up sets it to 1
+
+while getopts :tD opt_char
+do
+   # Check for errors.
+   case $opt_char in
+     \?) >&2 echo $ourname: unsupported option \(-$OPTARG\)
+         exit 3;
+     ;;
+     :) >&2 echo $ourname: missing argument for option \(-$OPTARG\)
+         # Unfortunately this only works if the switch is last arg
+         # on command line.
+         exit 3;
+     ;;
+   esac
+
+   case ${OPTARG:-} in
+     -*)
+       echo $ourname: [$OPTARG] not supported as arg to [-$opt_char]
+       echo \ \ since it begins with -.
+       exit 3
+     ;;
+   esac
+
+   # save info in an "OPT_*" env var.
+   eval OPT_${opt_char}="\"\${OPTARG:-$opt_true}\""
+done
+shift $(( $OPTIND -1 ))
+unset opt_true opt_char
+
+# --
+if test "${OPT_t:-}" = 1 ; then
+    possible_dry_run=--dry-run
+    possible_delete=--delete
+else
+  if test "${OPT_D:-}" = 1; then
+    possible_delete=--delete
+    read -p "WARNING: --delete option will be passed to rsync, tap enter to continue" ans
+  fi
+fi
+
+# *****************************************************************
+# define env var dir-defs for our "uqjau tools"
+# *****************************************************************
+cd ${0%/*}/../../
+# $(dirname $0)
+  # cd 2 dirs up from ( ${0%/*} == $(dirname $0) )
+  # if  $0 has no "/"; 'source' below fails/we abort, that's OK (we do not support . in path)
+_29r=$PWD
+cd "$OLDPWD"
+
+cd ${0%/*}
+   # dirname of $0
+_29rev=${PWD##*/}
+   # Basename of dir below 'commands', 'scommands' or 'lib'; it contains the soft link
+   # to this script.
+cd "$OLDPWD"
+
+if ! test -f $_29r/package/$_29rev/main/etc/dirdefs; then
+  # create default dirdefs 
+  source $_29r/package/$_29rev/main/slib/seed_dirdefs.shinc
+else
+  source $_29r/package/$_29rev/main/etc/dirdefs
+    # not security risk if $0 is in correct commands dir
+    # dirdefs appends $_29rev suffix to some defs
+fi
+#--
+
+eval "$(_29r_dirdefs)"
+  # only to define $_29team
+
+configfiles="$_29team/${ourname}rc $_29eloc/${ourname}rc"
+for f in $configfiles
+do
+  test -s $f && { set -x;source $f;set +x; }
+    # To set $ref_user, or $ref_host, or $possible_rsync_options.
+    # We may not have write access to /etc, hence $_29eloc.
+done
+
+if ! test -n "${1:-${ref_host:-}}"
+then
+  read -p 'ref host: ' ref_host
+    #internet host
+else
+  ref_host="${1:-${ref_host:-}}"
+fi
+
+: ${ref_user:=${USER:-$(id -un)}}
+: ${ref_dir:=$_29r/}
+
+case $ref_host in
+  localhost)
+    src_spec=$ref_dir
+  ;;
+  *)
+    src_spec="-e ssh $ref_user@$ref_host:$ref_dir"
+  ;;
+esac
+
+echo "dest dir: [$_29r]"
+  # dest dir is hardcoded
+echo "rsync source spec: [$src_spec], ^C aborts else tap enter"
+read a
+
+if test "$ref_host" != localhost;then
+  ( set -x; dig "$ref_host" +short +time=10; : )  || exit
+
+  (set -x;: chk trust - load your keys now; ssh-add -l; ssh $ref_user@$ref_host date) || exit 1
+fi
+
+set -x
+eval rsync \
+  \${possible_dry_run:-} \${possible_delete:-} \
+  ${possible_rsync_options:-} \
+  --exclude \'**/main*/etc/dirdefs\' \
+  --exclude \'**/main*/etc/dirdefs.perl\' \
+  --exclude autom4te.cache \
+  --exclude .svn \
+  --exclude \\*.swp \
+  --exclude \\*.stackdump \
+  -a --hard-links -v \$src_spec \$_29r 2>&1|egrep -v '/$'
+    # trailing slash embedded at end of $ref_dir is critical, it allows final
+    # dest dir to be different name
+
+exit ${PIPESTATUS[0]}
+
+# ex possible_rsync_options in config file
+#   $ cat ./update-packagesrc
+#   possible_rsync_options="${possible_rsync_options+"$possible_rsync_options "}
+#     --exclude '@hold/'
+#     --exclude '@burn/'
+#     --exclude ',*/'
+#     --exclude '[0-9]dta'
+#     --exclude '[0-9][0-9]dta'
+#     --exclude '@archive/'"

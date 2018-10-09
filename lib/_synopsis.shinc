@@ -1,0 +1,298 @@
+#!/usr/bin/env bash
+set -eu
+
+# --------------------------------------------------------------------
+# Synopsis: Print Synopsis headers from uqjau scripts, 
+# and functions.
+# --------------------------------------------------------------------
+# Usage:
+# --------------------------------------------------------------------
+# Options:
+# Examples:
+# Files:
+#   external tools invoked, config files
+# Environment:
+#   external env var dependencies
+# Description:
+# Logs:
+# Error codes:
+# Globals:
+# Inputs:
+# Outputs:
+# --------------------------------------------------------------------
+# Rating: tone: meta tool stable: n TBDs: y 
+
+# ====================================================================
+# Copyright (c) 2012, 2013 Tom Rodman <Rodman.T.S@gmail.com>
+# --------------------------------------------------------------------
+
+# == Software License ==
+# This file is part of uqjau.
+#
+# uqjau is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# uqjau is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with uqjau.  If not, see <http://www.gnu.org/licenses/>.
+# ---
+
+# *****************************************************************
+# define env var dir-defs for our "uqjau tools"
+# *****************************************************************
+cd ${0%/*}/../../
+# $(dirname $0)
+  # cd 2 dirs up from ( ${0%/*} == $(dirname $0) )
+  # if  $0 has no "/"; 'source' below fails/we abort, that's OK (we do not support . in path)
+_29r=$PWD
+cd "$OLDPWD"
+
+cd ${0%/*}
+   # dirname of $0
+_29rev=${PWD##*/}
+   # Basename of dir below 'commands', 'scommands' or 'lib'; it contains the soft link
+   # to this script.
+cd "$OLDPWD"
+
+if ! test -f $_29r/package/$_29rev/main/etc/dirdefs; then
+  # create default dirdefs 
+  source $_29r/package/$_29rev/main/slib/seed_dirdefs.shinc
+else
+  source $_29r/package/$_29rev/main/etc/dirdefs
+    # not security risk if $0 is in correct commands dir
+    # dirdefs appends $_29rev suffix to some defs
+fi
+
+export PERL5LIB="${PERL5LIB:+$PERL5LIB:}$_29lib/perl5"
+  # to support: File::_basename_follow_symlink
+
+_synopsis_wrapper()
+{
+  local f
+  for f in "$@";do
+    functions_wanted=
+    only_scripts=
+    if [[ $f =~ .+/m\\{.+\\} ]]; then
+      functions_wanted=${f##*/}
+      functions_wanted=${functions_wanted#m{}
+      functions_wanted=${functions_wanted%\}}
+      # echo functions_wanted: $functions_wanted
+
+      f=${f%/*}
+    elif [[ $f =~ .+:: ]];then
+      f=${f%::}
+      only_scripts=1
+    fi
+    only_scripts=${only_scripts:-} functions_wanted=${functions_wanted:-} _synopsis "$f"
+  done
+}
+
+_synopsis()
+{
+ # TBD: needs much work/quite a hack job, goal is to be proud, not embarrased about this code :-<
+ # TBD: consider storing synopsis string in one var, so can use text wrap on it when printing
+ # TBD: doc and fix/test -v option
+
+ perl -ne '
+    BEGIN { 
+      our $oARGV="";
+      use File::_basename_follow_symlink; 
+
+      $functions_wanted = $ENV{functions_wanted};
+
+      $only_scripts = $ENV{only_scripts};
+        # only print synopsis from scripts, ignoring functions in scripts
+    }
+
+    sub synopsis_skip
+    {
+      SYNOPSIS0:
+      while(<>)
+      {
+        # skip synopsis 
+        my $i;
+        $i++;
+        last SYNOPSIS0 if (m{^\s*[#%:].*(----|====|\*\*\*\*)|^\s*$});
+        $x= "E";
+      }
+    }
+
+    if ( $ARGV ne $oARGV )
+    { 
+      @lines = (); 
+      $cnt = 0;
+      $oARGV = $ARGV;
+      $x = 0;
+      $in_synopsis_block="";
+      $printed=0;
+      #print "ZZZnew file: $ARGV\n";
+      $funct ="";
+    }
+    else
+    { $cnt++; }
+
+    #print "XXXX: $_\n";
+
+    close ARGV if ($only_scripts && m{^\s*sub\s+\w+} );
+      # as in a subroutine w/in a perl script
+
+    if (m{^\s*(\w+\(\))})
+    {
+      $funct = $1;
+      $functions++;
+        # assume we are in a library of functions if $functions >= 1
+    }
+
+    # first line of Synopsis =>    x == 1
+    # inside Synopsis        =>    x > 1
+    # one line beyond Synopsis =>  x == "E"
+    # well out of Synopsis =>      x == ""
+
+    if (m{^\s*[#%:]\s*Synopsis:})
+    {
+      $x=1;
+      $in_synopsis_block=1;
+      s~^\s*[#%:]\s*Synopsis:\s*~~;
+    }
+    elsif ( $x eq "E" )
+    {
+      $x="";
+      $in_synopsis_block="";
+    }
+    elsif (m{^\s*[#%:].*(----|====|\*\*\*\*)|^\s*$})
+    {
+      $x="E";
+      #printf "ZZZZZZ $_";
+    }
+    elsif ($x)
+    {
+      $x++;
+    }
+
+    if ($in_synopsis_block)
+    {
+      #close ARGV if ($x =~ /E/);
+        # so will only see first instance
+
+
+      if ($x eq "1")
+      {
+        if( $functions && $functions_wanted )
+        {
+          $doprint=0;
+          $doprint=1 if ( $funct =~ m{$functions_wanted} )
+        }
+        else
+        {
+           if($functions_wanted)
+           {
+             synopsis_skip
+           }
+           else
+           {
+             # ! $functions_wanted 
+             # no functions seen so far, so we treat as a script
+             $doprint=1;
+           }
+        }
+
+        if($doprint)
+        {
+          # $x == 1, on first line of synopsis
+
+          # either:
+          #   - script (w/ $funct == "") 
+          #   - a script function
+
+          { # define $comment
+            ($bn = $ARGV) =~ s~.*/~~;
+            $bn_follow = _basename_follow_symlink($ARGV);
+            if ($bn ne $bn_follow)
+            {
+              $comment =  qq{ (symlink to "$bn_follow")};
+              #printf ("%s%s\n\n",$bn,$comment); 
+              close ARGV;
+            }
+            else
+            {
+              $comment="";
+            }
+            # end define $comment
+
+            # not being used!?
+            if ( "'${OPT_v:-}'" == "1")
+            {$pn=$ARGV;}
+            else
+            {$pn=$bn;}
+          }
+
+          if ($funct && $only_scripts)
+          {
+            close ARGV;
+            #synopsis_skip;
+            #$printed=1;
+            #$x= "E";
+            #next;
+          }
+          else
+          {
+            printf ("%s%s: $funct\n  %s",$pn,$comment,$_); 
+              # pathname, function name, \n 1st line of synopsis
+
+            SYNOPSIS:
+            while(<>)
+            {
+              my $i;
+              $i++;
+              last SYNOPSIS if (m{^\s*[#%:].*(----|====|\*\*\*\*)|^\s*$});
+              s~^ *[#%:]\s*~~;
+              s~^~  ~;
+              #print "SSSS ";
+              print;
+
+              last SYNOPSIS if ($i > 10);
+                # TBD?
+            }
+
+            $printed=1;
+            $x= "E";
+            print "\n";
+            next;
+          }
+        }
+        else
+        {
+          # either a function that should not be printed, or a script  TBD??
+          $funct="";
+        }
+      }
+      elsif ($x =~ /E/)
+      { 
+        #print "zzzz\n" if ($printed);
+        next;
+      }
+      else
+      {
+        # $x != 1   &&   $x !~ /E/
+        1; # TBD
+      }
+
+    # end $in_synopsis_block
+    }
+
+    #print "AAAAA\n";
+  ' "$@"
+
+# end bash function: _synopsis
+}
+
+# main
+return 0 2>/dev/null || :
+
+_synopsis "$@"

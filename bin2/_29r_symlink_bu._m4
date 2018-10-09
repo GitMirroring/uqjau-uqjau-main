@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+
+# -------------------------------------------------------------------- 
+# Synopsis: Below $_29c $_29r/commands/$_29rev $_29lib dirs, find
+# symbolic links and make a backup copy of each in the RCS subdir.
+# -------------------------------------------------------------------- 
+
+# Is this being used??
+
+set -eu
+
+# --------------------------------------------------------------------
+# $Source: /usr/local/7Rq/package/cur/main-2010.11.26/bin2/RCS/_29r_symlink_bu._m4,v $
+# $Date: 2012/01/21 20:28:35 $ GMT    $Revision: 1.2 $
+# --------------------------------------------------------------------
+
+# ====================================================================
+# Copyright (c) 2010 _Tom_Rodman_email
+# --------------------------------------------------------------------
+
+# == Software License ==
+# This file is part of uqjau.
+#
+# uqjau is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# uqjau is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with uqjau.  If not, see <http://www.gnu.org/licenses/>.
+# ---
+
+_29R_DIRDEF
+
+for d in $_29c $_29r/commands/$_29rev $_29lib
+do
+  cd $d
+  pwd
+  sleep 2
+  find . -maxdepth 1 -type l|
+  while read -r l
+  do 
+    echo $l
+    (set -x; cp -f -d "$l" RCS/ )
+    sleep .25
+  done
+  echo
+done
+

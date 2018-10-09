@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+set -eu
+ourname=${0##*/}
+
+# Synopsis:
+
+# ====================================================================
+# Copyright (c) 2009,2010 Tom Rodman <Rodman.T.S@gmail.com>
+# --------------------------------------------------------------------
+
+# == Software License ==
+# This file is part of uqjau.
+#
+# uqjau is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# uqjau is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with uqjau.  If not, see <http://www.gnu.org/licenses/>.
+# ---
+
+_29R_DIRDEF
+#--
+
+test -s $_29eloc/${ourname}rc && source $_29eloc/${ourname}rc
+  # To set $ref_user, or $ref_host.
+  # We may not have write access to /etc, hence $_29eloc.
+
+if ! test -n "${1:-${ref_host:-}}"
+then
+  read -p 'ref host: ' h
+    #internet host
+else
+  h="${1:-${ref_host:-}}"
+fi
+
+: ${ref_user:=root}
+: ${ref_dir:=$_29r/}
+
+(
+dig "$h" +short &>/dev/null
+dig "$h" +short &>/dev/null
+)
+
+(set -x;: chk trust - load your keys now; ssh-add -l; ssh root@$h date)
+
+set -x
+
+rsync -a -e ssh $ref_user@$h:$_29team/   $_29team

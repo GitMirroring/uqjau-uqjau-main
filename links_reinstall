@@ -1,0 +1,112 @@
+#!/usr/bin/env bash
+set -ue
+
+# --------------------------------------------------------------------
+# Synopsis: multiline synopsis would go here
+# --------------------------------------------------------------------
+# Usage: $ourname
+# --------------------------------------------------------------------
+
+# Perquisite: Will not run unless main package is installed, so first run:
+#   cd $_m && ./_install -b && ./$ourname
+
+# needs to be fairly "standalone/independent" w/r to uqjau, since it
+# is intended to be used when most all links are gone
+
+# Options:
+# Examples:
+# Files:
+#   external tools invoked, config files
+# Environment:
+#   external env var dependencies
+# Description:
+# Logs:
+# Error codes:
+# Globals:
+# Inputs: 
+# Outputs: 
+# --------------------------------------------------------------------
+
+# ====================================================================
+# RCS INFORMATION (do not touch fields bounded by $)
+# --------------------------------------------------------------------
+#     $Date: 2012/02/04 14:19:13 $   (GMT)
+# $Revision: 1.29 $
+#   $Author: rodmant $ (aka last changed by)
+#   $Locker: rodmant $
+#   $Source: /usr/local/7Rq/package/cur/main-2010.11.26/lib/sh/RCS/_29r_sh.m4.sed-src,v $
+#      $Log: _29r_sh.m4.sed-src,v $
+#      Revision 1.29  2012/02/04 14:19:13  rodmant
+#      *** empty log message ***
+#
+#      Revision 1.28  2011/05/22 11:40:52  rodmant
+#      *** empty log message ***
+#
+#      Revision 1.27  2011/05/21 13:05:38  rodmant
+#      *** empty log message ***
+#
+#      Revision 1.26  2011/05/21 12:18:04  rodmant
+#      *** empty log message ***
+#
+#      Revision 1.17  2010/10/23 23:44:15  rodmant
+#      *** empty log message ***
+#
+#      Revision 1.16  2010/10/23 12:46:34  rodmant
+#      *** empty log message ***
+#
+# --------------------------------------------------------------------
+
+# ====================================================================
+# Copyright (c) 20XX Tom Rodman <Rodman.T.S@gmail.com>
+#
+# --------------------------------------------------------------------
+
+# == Software License ==
+# This file is part of uqjau.
+#
+# uqjau is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# uqjau is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with uqjau.  If not, see <http://www.gnu.org/licenses/>.
+# ---
+
+eval "$(_29r_dirdefs)"
+
+# main
+{
+
+cd $_29pkg
+
+find .  -maxdepth 2  -mindepth 2 -name install -type l|
+while read pn;do 
+  echo considering: $pn >&2
+
+  pn=${pn%/install}
+
+  [[ $pn == ./main* ]] && { echo -e "skipping $pn\n" >&2 ; continue;}
+
+  ( set -xe;cd $pn; ./install -b; ) || exit $?
+
+done
+
+# ==================================================
+# main done.
+# ==================================================
+: dropping through to main end #set -x makes this echo
+exit 0
+
+#main end
+}
+
+# Processing should never reach this line.
+die "EOF scripting error, script should end w/an exit statement"
+
+### End of File ###

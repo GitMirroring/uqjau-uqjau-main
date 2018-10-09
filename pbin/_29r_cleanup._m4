@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+
+eval "$(_29r_dirdefs)"
+
+# find bad symbolic links
+find $_29r -regex '.*/\(RCS\|exp\)/.*' -prune -o -type l -print|
+  while read f;do test -e "$f" || echo $f;done
+
+# find junk
+source $_29team/iBASHrc/svars/for/_29r/local__ignore_file_find_regex/localFileNamingConventions.shinc
+find $_29r \( -regex ${_ignore_find_regex_array[0]} -print \) 
+

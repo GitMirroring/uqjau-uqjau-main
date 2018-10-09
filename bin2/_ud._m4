@@ -1,0 +1,181 @@
+#!/usr/bin/env bash
+set -ue
+
+# --------------------------------------------------------------------
+# Synopsis: update (re-install, leaving config files alone) uqjau
+# --------------------------------------------------------------------
+# Usage: either of:
+#   ourname HTTP-URL-TO-TAR.GZ
+#   ourname LOCAL-PATHNAME-TO-TAR.GZ
+# --------------------------------------------------------------------
+# Env
+#   targzURL
+# --------------------------------------------------------------------
+
+# ====================================================================
+# RCS INFORMATION (do not touch fields bounded by $)
+# --------------------------------------------------------------------
+#     $Date: 2013/02/17 22:12:13 $   (GMT)
+# $Revision: 1.3 $
+#   $Author: rodmant $ (aka last changed by)
+#   $Locker: rodmant $
+#   $Source: /usr/local/7Rq/package/cur/main-2010.11.26/bin2/RCS/_ud._m4,v $
+#      $Log: _ud._m4,v $
+#
+# --------------------------------------------------------------------
+
+# ====================================================================
+# Copyright (c) 2012 Tom Rodman <Rodman.T.S@gmail.com>
+#
+# --------------------------------------------------------------------
+
+# == Software License ==
+# This file is part of uqjau.
+#
+# uqjau is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# uqjau is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with uqjau.  If not, see <http://www.gnu.org/licenses/>.
+# ---
+
+_29R_DIRDEF
+
+#--
+
+_29R_BASHCOMN
+
+case ${1:-} in
+  --help)
+    shift
+    help "$@"
+    exit
+  ;;
+esac
+
+# ==================================================
+# Process optional parameters.
+# ==================================================
+
+opt_true=1 OPTIND=1
+  # OPTIND=1 only needed for 2nd and subsequent getopt invocations
+  # since shell's start up sets it to 1
+
+while getopts :fr:m: opt_char
+do
+   # Check for errors.
+   # echo "opt_char:[$opt_char] OPTARG:[${OPTARG:-}] OPTIND:[$OPTIND]"
+   #  $OPTIND is index of next arg to be processed (Ex: 1 == 1st arg)
+   case $opt_char in
+     \?) >&2 echo $ourname: unsupported option \(-$OPTARG\)
+         # echo;help
+         exit 3;
+     ;;
+     :) >&2 echo $ourname: missing argument for option \(-$OPTARG\)
+         # Unfortunately this only works if the switch is last arg 
+         # on command line.
+         # echo;help
+         exit 3;
+     ;;
+   esac
+
+   case ${OPTARG:-} in
+     -*)
+       echo $ourname: [$OPTARG] not supported as arg to [-$opt_char]
+       echo \ \ since it begins with -.
+       # echo;help
+       exit 3
+     ;;
+   esac
+
+   # save info in an "OPT_*" env var.
+   eval OPT_${opt_char}="\"\${OPTARG:-$opt_true}\""
+done
+
+shift $(( $OPTIND -1 ))
+unset opt_true opt_char
+
+_email_on_unexpected_exit=${_email_on_unexpected_exit:-yes}
+_email_if_dying_on_trapped_sig=${_email_if_dying_on_trapped_sig:-no}
+# _email_if_errlog_exists=yes # for Example "errlog foo" => e-mail
+
+# --------------------------------------------------------------------
+#
+#   read rcfile ( for env var defs );
+#   local rcfile for local setting, else look for site setting
+#
+#   to see what dirs $_29eloc and $_29team are for:
+#     awk '/## shared script rc files/, /^#-/' $_m/etc/dirdefs
+#
+# --------------------------------------------------------------------
+for dir in $_29team $_29eloc
+do
+  rcfile=$dir/${ourname}rc
+    # env vars posibly impacted by rcfile:
+    #   targzURL 
+
+  [[ -f $rcfile ]] && source $rcfile
+done
+unset rcfile dir
+#--
+
+# ####################################################################
+# Main procedure.
+#   script start
+# ####################################################################
+
+# main
+{
+
+source $_29c/_dl.shinc
+source $_29c/_untar_pkg.shinc
+
+targzURL=${targzURL:-http://trodman.com/tmp/uqjau.tar.gz}
+
+tarfspec=${1:-$targzURL}
+
+case $tarfspec in
+  http://*)
+    # download tarfile
+    echo downloading: $targzURL; sleep 2
+    targz_pathname=$(_dl -N $targzURL)
+
+    # untar 
+    pkdir=$(_untar_pkg $targz_pathname)
+  ;;
+  *)
+    # local file
+    echo untarring: $tarfspec
+    pkdir=$(_untar_pkg $tarfspec)
+  ;;
+esac
+
+# run installer
+cd $pkdir
+echo installing..
+./setup -i $_29r
+
+# say what we started with:
+echo
+echo used: $tarfspec
+
+# ==================================================
+# main done.
+# ==================================================
+: dropping through to main end #set -x makes this echo
+exit 0
+
+#main end
+}
+
+# Processing should never reach this line.
+die "EOF scripting error, script should end w/an exit statement"
+
+### End of File ###

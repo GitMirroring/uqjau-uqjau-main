@@ -1,0 +1,106 @@
+#!/usr/bin/env bash
+set -eu
+
+# --------------------------------------------------------------------
+# Synopsis: List all _29r script synopses.  If used as filter, expects
+# pathnames on STDIN.
+# --------------------------------------------------------------------
+# Usage: $ourname [-V]
+# --------------------------------------------------------------------
+# Options:
+#   -V        show pathnames to scripts than have NO synopsis
+# --------------------------------------------------------------------
+
+# ====================================================================
+# Copyright (c) 2010, 2011, 2012, 2013 Tom Rodman <Rodman.T.S@gmail.com>
+# --------------------------------------------------------------------
+
+# == Software License ==
+# This file is part of uqjau.
+#
+# uqjau is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# uqjau is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with uqjau.  If not, see <http://www.gnu.org/licenses/>.
+# ---
+
+# *****************************************************************
+# define env var dir-defs for our "uqjau tools"
+# *****************************************************************
+cd ${0%/*}/../../
+# $(dirname $0)
+  # cd 2 dirs up from ( ${0%/*} == $(dirname $0) )
+  # if  $0 has no "/"; 'source' below fails/we abort, that's OK (we do not support . in path)
+_29r=$PWD
+cd "$OLDPWD"
+
+cd ${0%/*}
+   # dirname of $0
+_29rev=${PWD##*/}
+   # Basename of dir below 'commands', 'scommands' or 'lib'; it contains the soft link
+   # to this script.
+cd "$OLDPWD"
+
+if ! test -f $_29r/package/$_29rev/main/etc/dirdefs; then
+  # create default dirdefs 
+  source $_29r/package/$_29rev/main/slib/seed_dirdefs.shinc
+else
+  source $_29r/package/$_29rev/main/etc/dirdefs
+    # not security risk if $0 is in correct commands dir
+    # dirdefs appends $_29rev suffix to some defs
+fi
+
+# ==================================================
+# parse commandline switches
+# ==================================================
+opt_true=1 OPTIND=1
+  # OPTIND=1 for 2nd and subsequent getopt invocations; 1 at shell start
+
+while getopts :vV opt_char
+do
+   # save info in an "OPT_*" env var.
+   test "$opt_char" != \? && eval OPT_${opt_char}="\"\${OPTARG:-$opt_true}\"" || false
+done
+shift $(( $OPTIND -1 ))
+unset opt_true opt_char
+
+# #################################################################### 
+# script start
+# #################################################################### 
+
+# handy example of input (deliberately munged w/the 'X')
+
+  # -------------------------------------------------------------------{
+  # Xynopsis: rename target to serialized name; cp source to prior name
+  # --------------------------------------------------------------------
+  #  year created: 2009
+
+cd $_29r
+  # required for relative sym links to work in 'find'
+
+source $_29lib/_synopsis.shinc
+export -f _synopsis _synopsis_wrapper
+
+source $_29lib/_29r_misc.shinc
+  # for ls_29r_symblinks
+
+get_list()
+{
+  if [[ -t 0 ]];then
+    ls_29r_symblinks
+  else
+    cat -
+  fi
+}
+
+[[ ${OPT_V:-} = 1 ]] && 
+    get_list | xargs egrep -Li synopsis ||
+  { get_list | xargs -r bash -c '_synopsis_wrapper "$@"' leftscript; }

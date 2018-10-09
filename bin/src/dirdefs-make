@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+
+# --careful--: this file does not lend itself to our m4 macros 
+#              ( ig for for software license  )
+
+# --------------------------------------------------------------------
+# Synopsis: echo _29r dirdef (pathname) macros for makefiles to STDOUT
+# --------------------------------------------------------------------
+# Usage:
+# --------------------------------------------------------------------
+# Options:
+# Ex. use w/in makefile:
+# 
+#   TMPF=$(shell tmpf=$$(mktemp /tmp/ddefs.XXXXXXXXX);_29r_dirdefs-make > $$tmpf;echo $$tmpf)
+#   include $(TMPF)
+#     # defines $(_29lib)                
+# --------------------------------------------------------------------
+
+# ====================================================================
+# Copyright (c) 2010, 2011 Tom Rodman <Rodman.T.S@gmail.com>
+# 
+# This file is part of uqjau.
+#
+# uqjau is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# uqjau is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with uqjau.  If not, see <http://www.gnu.org/licenses/>.
+# --------------------------------------------------------------------
+
+# ====================================================================
+# RCS INFORMATION (do not touch fields bounded by $)
+# --------------------------------------------------------------------
+#     $Date: 2012/01/22 05:20:17 $   (GMT)
+# $Revision: 1.7 $
+#   $Author: rodmant $ (aka last changed by)
+#   $Locker: rodmant $
+#   $Source: /usr/local/7Rq/package/cur/main-2010.11.26/bin/src/RCS/dirdefs-make,v $
+#      $Log: dirdefs-make,v $
+#      Revision 1.7  2012/01/22 05:20:17  rodmant
+#      *** empty log message ***
+#
+#      Revision 1.6  2012/01/22 04:54:32  rodmant
+#      *** empty log message ***
+# -------------------------------------------------------------------- 
+
+eval "$(_29r_dirdefs)"
+source $_29r/package/$_29rev/main/etc/dirdefs
+
+echo _29C = $_29C
+echo _29c = $_29c
+echo _29eloc = $_29eloc
+echo _29lg = $_29lg
+echo _29lib = $_29lib
+echo _29r = $_29r
+echo _29rev = $_29rev
+echo _29team = $_29team
+echo _29pkg = $_29pkg

@@ -1,0 +1,1638 @@
+_0v (symlink to "misc_for_scripts_or_interact.shinc"): _hbd()
+  hours between two dates.  Each date arg in any
+
+_29r_dirdefs-make (symlink to "dirdefs-make"): 
+  echo _29r dirdef (pathname) macros for makefiles to STDOUT
+
+_29r_dirdefs (symlink to "dirdefs"): 
+  Initialize env vars for _29r tree w/in scripts.  Only
+
+_29r_dirdefs-perl (symlink to "dirdefs-perl"): 
+  source $_29r/package/$_29rev/main/etc/dirdefs,
+
+_29r_env_user_setup: 
+  $ourname [_29r_INSTALL_PATHNAME]
+  get's user started w/_29R tools, adding them to PATH and
+  defining several pathname dirdefs: _c, _C, ...
+
+_29r_m4defs (symlink to "m4defs"): 
+  source $_29r/package/$_29rev/main/etc/dirdefs,
+
+_29r_misc.shinc: 
+  
+_29r_misc.shinc: ls_29r_symblinks()
+  list symbolic link pathnames to _29r tools
+
+_29r_pktar (symlink to "pk-install1"): 
+  
+_29r_sh.m4: 
+  shell script macros for _29r_street_name project. 
+
+_29r_sh.m4.sed-src: 
+  shell script macros for _29r_street_name project. 
+
+_29r_symlink_bu: 
+  Below $_29c $_29r/commands/$_29rev $_29lib dirs, find
+  symbolic links and make a backup copy of each in the RCS subdir.
+
+2tex_minimal: 
+  Minimal "replace only" plain text to tex filter.  Adds no
+  little or no latex framwork.
+
+_2tex: 
+  a filter: STDIN to simple tex
+
+2v (symlink to "fileutils-misc.shinc"): 
+  bash file related functions for interactive or script use.
+
+acomp: 
+  anonymous compose; compose anonymous email; menu driven
+  or batch (-b); scrubs email, generates command for later send
+
+affirmconsole: 
+  Runs in background, periodically sending random
+  paragraphs of $FORTUNE_DIR/fortune* to current tty.
+
+_alarm_email: 
+  Schedule email alert tickler using 'at' (Subject line only).
+
+alerts-all_shout: 
+  Attention getting non email alerts.
+  Suggest: run daily in cron. cats recent files below ~/alerts/ pipes them
+  to $_29c/alerts_insert_to_dayplan.  Also walls them.
+
+alerts_insert_to_dayplan: 
+  Edit your daily plan file, adding in a report
+  (typically alerts) from STDIN.
+
+_al (symlink to "_alarm_email"): 
+  Schedule email alert tickler using 'at' (Subject line only).
+
+annivday: 
+  Return 0 if days since ORIGIN_DATE % PERIOD_IN_DAYS == 0
+
+_ar_bashf (symlink to "fileutils-misc.shinc"): 
+  bash file related functions for interactive or script use.
+
+argsshow: _argsshow_nextversion()
+  Show commandline arguments, 1 per line. Debugging tool.
+  Keep in mind that an arg may be a multiline string.
+
+argsshow: _argsshow()
+  Show commandline arguments, 1 per line. Debugging tool.
+  Keep in mind that an arg may be a multiline string.
+
+array_from_STDIN_for_eval.shinc: array_from_STDIN_for_eval()
+  Build bash array or list from STDIN. You need to
+  eval the STDOUT of this function.
+
+_articles_wget (symlink to "fileutils-misc.shinc"): 
+  bash file related functions for interactive or script use.
+
+attrib_win.shinc: _RO_attrib_set()
+  Return 0 if DOS 'attrib' command shows readonly attribute
+  is set on the specified pathname.
+
+backupall: 
+  tar backup of local filesystems, rewind and read each
+  tape file. A log is created.  Remote tape drive supported.
+
+backup_disk_partitions2tape01: 
+    Intended to be "standalone", ie not dependent on other scripts.
+
+backup_disk_partitions2tape01: disk_partition2dd()
+  read 'fdisk -lu' output, to generate minimal info for
+  dd backup of all disk partitions
+
+_backup: 
+  tar backup of local filesystems to rotated archives
+
+basename_dups_filter: 
+  Find basename duplicates in pathnames from STDIN
+
+basename_dups_find: 
+  Find basename duplicates below DIRs. Defaults to CWD.
+
+basename.shinc: 
+  _dirname, _basename, _stemdir; bash based - no external dependencies
+  
+basename.shinc: _dirname()
+  dirname written as bash function, but pathname will always
+  end in "/".
+
+basename.shinc: _basename()
+  basename written as bash function
+
+basename.shinc: _symlink_referent()
+  runs 'ls -ld' on symbolic link returning pathname to right
+  of "> ".
+
+basename.shinc: _iswinpathname()
+  accepts exactly one pathname, does as it's name says
+
+basename.shinc: _pathname_physical()
+  Accepts exactly one pathname, returns 'pwd -P' value for
+  that pathname.
+
+basename.shinc: _stemdir()
+  accepts exactly 1 pathname to a directory, and echo
+  that pathname with the leaf directory removed.  The pathname
+  echoed ends with "/".
+
+BasenameTestData%report: 
+  List of non random basenames. For testing file and dir
+  purge scripts.
+
+bash_common.shinc: 
+  script initialization, functions, and signal handlers
+  to be sourced by bash scripts
+
+bash_common.shinc: _setglobalvars()
+  Sets _start_time, _start_dir, ourname, ourdir, USERNAME,
+  _errlog, _we_are_running
+
+bash_common.shinc: _SIGERR_handler()
+  SIGERR trap code. Logs debug info before script exit.
+  Skips cleanup.
+
+bash_common.shinc: _pre_death_errlog()
+  Is called by _SIGERR_handler
+
+bash_common.shinc: _explain_errexit_concept()
+  Give help/explain bash errexit flag (set -e).
+
+bash_common.shinc: _try2_show_log_location()
+  Try to show pathname of script logfile.
+
+bash_common.shinc: exit()
+  Overload the builtin "exit" (to support the EXIT trap and
+  _handle_EXIT_sig function). "exit" resolves to builtin "exit 0".
+
+bash_common.shinc: _our_cleanup()
+  Cleans up '_we_are_running' flag file, other temp files,
+  calls _cleanup function if you defined it.
+
+bash_common.shinc: _handle_EXIT_sig()
+  Script did *not* call our overloaded 'exit' function as it
+  should have done had all went OK, and script had ended as we
+  recommend, w/an 'exit' statement.
+
+bash_common.shinc: _set_fatal_traps()
+  trap signals meant to end script
+  see also _handle_fatal_sig
+
+bash_common.shinc: _handle_fatal_sig()
+  a TERMINAL trap on signal $1 has fired - see '_set_fatal_traps'
+
+bash_common.shinc: _snapshot_self()
+  used to write to basic info about this script to file $_we_are_running
+
+bash_common.shinc: _varshow()
+  bash function to show variable name/value, with value
+  bounded by delimiters, meant for debugging scripts args like
+  '$foo' or 'foo' are treated same.
+  handy when debugging; easy to display multiple vars in "one go"
+
+bash_common.shinc: _mktmpfiles()
+  create empty tempfiles for later use
+
+bash_common.shinc: _mktmpf()
+  Temp file w/sensible name.
+  filename in "tmpf_$id" (Global env var)
+
+bash_common.shinc: mounts_list()
+  (deprecated) show mounts.  Was valuable for cygwin.
+
+bash_interactive_login_shell_report: 
+  Start interactive bash shell and report on resulting env.
+
+batchmail1: 
+  Convert an email msg into, 'at' job, scheduling an
+  email to be sent in future.
+
+_bg2: 
+  Run a simple shell command in background a separate
+  process session.  Will not be seen by your shell as a job.  Log
+  STDOUT and STDERR to file.
+
+bt: 
+  Time billing, time and task tracking.
+
+_bull (symlink to "fileutils-misc.shinc"): 
+  bash file related functions for interactive or script use.
+
+bupn (symlink to "fileutils-misc.shinc"): 
+  bash file related functions for interactive or script use.
+
+buud: 
+  copy a file over top of existing file, but backup the dest
+  file first.  The backup file has a "temp file suffix".
+
+canPath (symlink to "misc_for_scripts_or_interact.shinc"): _hbd()
+  hours between two dates.  Each date arg in any
+
+_cat_dash_s: 
+  Filter to squeeze multiple consecutive blank lines to
+  1 line, and convert utf8 to ASCII. For use after "web pastes", in your EDITOR.
+
+_cats (symlink to "_cat_dash_s"): 
+  Filter to squeeze multiple consecutive blank lines to
+
+_cf: 
+  Write windows clipboard to CWD temp file you name; name
+  is auto-suffixed w/timestamp string.  Size, and a part of file
+  are shown.  Name prefix is remembered "for a while".
+
+check_rcs_archive: 
+  Check rcs archive by 'co -p' of all versions.
+
+childdirs_skip: 
+  a filter, read entire STDIN, prints a given line of STDIN, but
+  *not* if the dirname of the current line also exists as line
+  elsewhere in STDIN.
+
+chkdsk_ro: 
+  Trivial wrapper to windows chkdisk, to run on a single drive
+  in read only mode.  
+
+_cimd.shinc: _cimd()
+  rcs ci wrapper - file metadata appended to your ci comment
+
+_ci: 
+  Wrapper for rcs ci/co. Updates ",v file", never touches 
+  source file.
+
+_cinst: 
+  For installing one script into _29r tree.
+  Assume CWD contains script, and is where script belongs.
+    Usage:
+  _cinst SCRIPT-BASENAME
+  # install to $_c
+  _Cinst SCRIPT-BASENAME
+  # install to $_C
+  _linst SCRIPT-BASENAME
+  # install to $_lib
+
+_Cinst (symlink to "_cinst"): 
+  For installing one script into _29r tree.
+
+_ci_pathnames_from_stdin: 
+  Check into RCS, a list of files on STDIN.
+
+_ci_stdin: 
+  Filter. Creates file from STDIN and does rcs ci.
+
+_cmd_pathname (symlink to "misc_for_scripts_or_interact.shinc"): _hbd()
+  hours between two dates.  Each date arg in any
+
+_cmd_pathnames (symlink to "misc_for_scripts_or_interact.shinc"): _hbd()
+  hours between two dates.  Each date arg in any
+
+cols-mult: 
+  A filter: STDIN text converted to multi column pdf, using tex
+  pdf content sent to STDOUT
+
+comments_strip_: 
+  Filter to strip comments from scripts.
+  Helps in comparing files ignoring comments.
+
+Comm: 
+  multiline synopsis would go here
+
+_cp_asa_backup_and_clobber (symlink to "fileutils-misc.shinc"): 
+  bash file related functions for interactive or script use.
+
+_cpd: 
+  Recursive file copy, using robocopy so windows
+  permissions result.  Attempts to behave like UNIX cp. (cygwin only)
+
+_cp: 
+  multiline synopsis would go here
+
+_cp.shinc (symlink to "_cp"): 
+  Nonrecursive file copy, using cmd.exe copy so windows
+
+_cygchk (symlink to "pidtablecygcheck04"): 
+  simple checks for "leftover" cygwin processes
+
+dacl-permissions.shinc: 
+  Display windows ACLs
+
+_dage (symlink to "dir_age_range"): 
+  multiline synopsis would go here
+
+day_cycler: 
+  return one in a repeating sequence of integers,
+  dependent on date- for use as logname suffixes
+
+daynamcnt_inmo: 
+  echo count of dayname instances for current date
+
+_dbd (symlink to "misc_for_scripts_or_interact.shinc"): _hbd()
+  hours between two dates.  Each date arg in any
+
+deltafilealarm00: 
+  If file changed check into RCS archive and return 1.
+
+_dfc (symlink to "fileutils-misc.shinc"): 
+  bash file related functions for interactive or script use.
+
+diff2dirs_filesubset.fltr: 
+  Compare CWD vs 'other' dir tree; only compare the files
+  listed from STDIN.
+
+dir_age_range: 
+  multiline synopsis would go here
+
+dirdefs4interactiveshell.sheval: 
+  Define friendly (short) pathname env vars for accessing
+  _29r dirs in interactive shell.  Called during bash login.
+
+dirdefs4interactiveshell.sheval-partial-attempt-toremove_r: 
+  Define friendly (short) pathname env vars for accessing
+  _29r dirs in interactive shell.  Called during bash login.
+
+dirdefs-make: 
+  echo _29r dirdef (pathname) macros for makefiles to STDOUT
+
+dirdefs: 
+  Initialize env vars for _29r tree w/in scripts.  Only
+  works if $_C ( _29r commands dir ) is in PATH, do not over use
+  this script, as a rule scripts should not depend on PATH, first
+  use of this was for a script outside of _29r tree, in $HOME.
+
+dirdefs-perl: 
+  source $_29r/package/$_29rev/main/etc/dirdefs,
+  then echo out perl variables definitions for $_29rev $_29c $_29lib 
+  $_29eloc $_29team $_29lg
+
+dir-only-tree_rm: 
+  # Cleanup "dir-only trees".  Remove empty dirs and the
+  resulting empty dirs below and including a given dir.
+
+disk_device_listall: 
+  list local disk block devices from fdisk output
+
+_diskfull2 (symlink to "fileutils-misc.shinc"): 
+  bash file related functions for interactive or script use.
+
+_diskfull (symlink to "fileutils-misc.shinc"): 
+  bash file related functions for interactive or script use.
+
+disk_partition2dd: 
+  read 'fdisk -lu' output, to generate minimal info for
+  dd backup of all disk partitions
+
+_dl (symlink to "_dl.shinc"): _dl()
+  wget (download) exactly one file to new dir (default
+
+_dl.shinc: _dl()
+  wget (download) exactly one file to new dir (default
+  is temp dir).  Echo pathname to STDOUT. *-cleanup.sh script
+  left in temp dir.
+
+dlupdate: 
+  rsync $ref_user@$ref_host:$ref_dir to CWD
+
+doing: 
+  Add dated log entry to personal journal.
+  (parochial script)
+
+dvipdf.batch: 
+  Takes at least 1 arg, the dvi file pathname; converts
+  to pdf file with same name before extension.  Only advantage
+  over dvipdf: it supports the dvips -O switch through the env var
+  $offset.
+
+ear_cmp: 
+  compare two java ear files
+
+ear_cmp: _hostname_short()
+  echo hostname, without DNS domain
+
+earcmp (symlink to "ear_cmp"): 
+  compare two java ear files
+
+edit_file_using_stdin-msg: 
+  STDIN saved to env var $msg. Does "In-place" perl edit w/a
+  backup done on FILE_PATHNAME, using edit code in PERL_SUBST_EXPR;
+  assumed this code will use the (possibly multi-line) $msg string.
+
+_editOrCat (symlink to "misc_for_scripts_or_interact.shinc"): _hbd()
+  hours between two dates.  Each date arg in any
+
+elgrep.shinc: elgrep()
+  Windows event log grep.  Source this bash function in login
+  shell or scripts
+
+_enum: 
+  simple list munging filter /TBD. List items on STDIN must have at least 1 blank
+  empty line between them.
+
+envelope-to.ruf.mua: 
+  parses single email header, looks for all destination
+  addresses in headers, and then sends them to STDOUT one address
+  per line.  Just splits address fields on ",", so it does not
+  understand RFC group addresses.
+
+errlog.shinc: errlog()
+  echo msg to STDERR and append it to log file "$_errlog"
+
+errlog.shinc: die()
+  Exit script, echoing your msg, assumes you want a
+  nonzero exit code.  Logs your msg using our 'errlog' function.
+
+err_logs_Intmp_show.batch: 
+  For scripts sourcing $_lib/bash_common.shinc: list those
+  that were killed or are still running "too long"; or
+  that recently wrote an error log.
+
+err_logs_Intmp_show: 
+  look for error logs left in /tmp by _29r scripts
+
+_ev.shinc: _ev()
+  mnemonic 'edit env var'
+  "define contents of env var [arg 1] in current SHELL using ed"
+
+_fget: 
+  use wget (or curl [deprecated]) to down load URLs
+  listed on STDIN (common use: get mp3 files) Logs failed
+  downloads, ^C skips cur file, ^\ quits.
+
+_fget,v1: 
+  use wget (or curl [deprecated]) to down load URLs
+  listed on STDIN (common use: get mp3 files) Logs failed
+  downloads, ^C skips cur file, ^\ quits.
+
+fileage-range.fltr: 
+    filter passes input to output if below conditions met
+    STDIN is a list of pathnames
+    If a given file has a mod timestamp within the specified
+  min and max age (in days) then it is printed to STDOUT
+    defaults:
+  min age == 0 days
+  max age == ~ 100 years
+
+file_ls.perl.inc: 
+  prepends a base 36
+  integer timestamp to a fairly generic ls style output
+
+filescontents_stable: 
+  Monitor a list of file or symbolic link pathnames for
+  content changes using md5sum. Return 1, and show changed
+  pathnames if change(s) found.
+
+fileutils-misc.shinc: 
+  bash file related functions for interactive or script use.
+
+fileutils-misc.shinc: _vwg()
+  wget given URL, by default change source by converting
+  to markdown text via pandoc,
+  and open in vim /unless shell redirection detected/.
+
+fileutils-misc.shinc: _isonlydirs()
+  return 0 if a dir contains only empty subdirs
+
+fileutils-misc.shinc: dirISempty()
+  return 0 if a dir empty
+
+fileutils-misc.shinc: bashSrcAryShow()
+  Print all members of '"${BASH_SOURCE[@]}"' array.
+
+fileutils-misc.shinc: _backfile()
+  copy file to a backup w/md5sum added to name, unless
+  valid backup made by $ourname exists
+
+fileutils-misc.shinc: _tar_dir_()
+  tar a directory, echo pathname of resulting archive
+
+fileutils-misc.shinc: _cygpath_w()
+  Return windows pathname for 1st CLI arg
+
+fileutils-misc.shinc: _cygpath_u()
+  Return unix pathname for 1st CLI arg
+
+fileutils-misc.shinc: _iswinpathname()
+  Is 1st CLI arg a windows pathname?
+
+fileutils-misc.shinc: _isunixpathname()
+  Is 1st CLI arg a unix pathname?
+
+fileutils-misc.shinc: _dir_filecounts()
+  Report combined file/dir count in each dir recursively
+
+fileutils-misc.shinc: _dfc()
+  [identical to _dir_filecounts]
+
+fileutils-misc.shinc: _find_ig()
+  find files ignoring a default set defined by
+  some regexs in the bash array _ignore_find_regex_array
+  w/in ${_t:-$_29t}/iBASHrc/svars/sharLev/tsrUsers/misc.shinc
+
+fileutils-misc.shinc: _fi()
+  [identical to _find_ig]
+
+fileutils-misc.shinc: _toutf8()
+  filter: uses iconv to convert to utf8,
+  discarding chars that can not be converted
+
+fileutils-misc.shinc: _toascii()
+  filter: uses iconv to convert to ascii,
+  discarding chars that can not be converted
+
+fileutils-misc.shinc: _utf8()
+  filter: uses iconv to convert utf8 to ascii,
+  discarding chars that can not be converted
+  Deprecated because of bad name.
+
+fileutils-misc.shinc: _iconv()
+  [identical to _utf8]
+  Deprecated because of bad name.
+
+fileutils-misc.shinc: _iconv()
+  filter to prepend a margin, default is 2 spaces
+
+fileutils-misc.shinc: _mg()
+  [identical to mg]
+
+fileutils-misc.shinc: pb()
+  paste /append/ to 'pastebin' log file, with dated
+  header for each append, many additional options
+
+fileutils-misc.shinc: bull()
+  For bulleted lists, pass in col num that text /after bullet/ starts in.
+  Use this in vim.  2nd arg /optional/ for width.
+  1st col of words on 2nd and subseq. lines must start indented further rgt than line 1.
+
+fileutils-misc.shinc: _bull()
+  [identical to bull]
+
+fileutils-misc.shinc: _articles_wget()
+  STDIN is list of URLs to web articles /where u want the text thereof/, 1 per line,
+  created for surfing many dice job links at a time
+
+fileutils-misc.shinc: _twget()
+  [identical w/_articles_wget]
+
+fileutils-misc.shinc: _wgetURLsOnSTDIN()
+  [identical w/_articles_wget]
+
+fileutils-misc.shinc: _pathname_sort_by_basename()
+  Filters as name indicates.
+
+fileutils-misc.shinc: bupn()
+  Snapshot, ie copy, a file to tempdir, converting pathname to
+  long basename.  Handy in windows for log files, when want to look but
+  not lock the file.
+
+_find_rcs-files: 
+  List all RCS dirs, their contents, these RCS dirs and
+  subdirs are listed even if empty.  Find all *,v files, list
+  them, locate and print their respective source files or warn
+  if their respective source files can not be found (look usual
+  places).  Supports my parochial convention of using RCS dirs to
+  keep a backup copy of symbolic links.
+
+fmtll (symlink to "wrap-text-lossless"): 
+  Minimal text wrap filter, based on perl Text::Wrap.
+
+frf: 
+  cat files w/simple header and footer
+
+_ftime: 
+  filter taking list of files, older or younger ones
+  passed depending on -mmin +/-MINUTES
+
+_getMyTmpDir (symlink to "misc_for_scripts_or_interact.shinc"): _hbd()
+  hours between two dates.  Each date arg in any
+
+gnutar_ok.shinc: 
+  Filter for tar STDERR to decide if tar w/nonzero exit 
+  stat was still OK. Return 0 and no STDOUT or STDERR,
+  unless tar errors 'serious'.
+
+gnutar_ok.shinc: gnutar_ok()
+  filter to ignore acceptable tar warnings in STDERR from tar.
+  If any unrecognized abnormal STDERR lines exist return 1.
+
+_grep_integer_field.shinc: _grep_integer_field()
+  bash function requiring one perl regex with a () grouping
+  for an integer.  It prints the matching integer, or fails w/STDERR
+  and return status of 1.
+
+gunzip_recursively: 
+  unzip all *.gz files within either a tar archive or
+  a given directory. As the search finds tar files untar when tar archive
+  contains at least one *.gz file.
+
+_hbd (symlink to "misc_for_scripts_or_interact.shinc"): _hbd()
+  hours between two dates.  Each date arg in any
+
+_header1: 
+  create comment header box or block, using command line
+  args for content
+
+help_from_header.shinc: help_from_header()
+  read our own header/script title, block to show help
+
+_hostname_short (symlink to "fileutils-misc.shinc"): 
+  bash file related functions for interactive or script use.
+
+hostnameshort (symlink to "fileutils-misc.shinc"): 
+  bash file related functions for interactive or script use.
+
+_html2markdown (symlink to "fileutils-misc.shinc"): 
+  bash file related functions for interactive or script use.
+
+_html2markdown (symlink to "fileutils-misc.shinc"): 
+  bash file related functions for interactive or script use.
+
+Iip: 
+  (experimental) get your host's IP address on network
+  that has route to Internet
+
+_IPTR: 
+  echo Internet FQDN for current host, per DNS PTR lookup
+
+isDirWinPutclip: 
+  store existent windows directory-path in windows clipboard
+
+_istextfile (symlink to "fileutils-misc.shinc"): 
+  bash file related functions for interactive or script use.
+
+_istextfile_perl (symlink to "fileutils-misc.shinc"): 
+  bash file related functions for interactive or script use.
+
+_jartf_grep: 
+  grep 'set -x;jar tf JARFILE' output. Shows the regex match,
+  and related jar pathname from "set -x" STDERR
+
+_jobah: 
+  A tempfile is 'seeded' with a template bash script, which
+  runs '_29r_dirdefs', and set -eux. Then append your additional code
+  from STDIN to this script; script is not run, but pathname echoed to
+  STDOUT.  For ad hoc, one off jobs.
+
+jobB_: 
+  multiline synopsis would go here
+
+job_log.fltr: 
+  
+key2agent: 
+  Loads private ssh key specified to your ssh agent,
+  supplying passphrase taken from encrypted file, starting an ssh
+  agent if needed.  Uses keychain which gracefully handles case
+  where key already loaded.
+
+_killsure.shinc: 
+  Progressively kill w/list of SIGs, by default TERM,
+  then INT, finally using 'kill -s kill PID' if needed.  Tested
+  for Cygwin and Linux.
+
+_killsure.shinc: _killsure()
+  args assumed to be pids, _killpid run on each, uses
+  global env var 'sigs' - list of progressively more powerful signals to use
+
+_ks (symlink to "_killsure.shinc"): 
+  Progressively kill w/list of SIGs, by default TERM,
+
+=lcu2: 
+  filter for making links "safe for text2html". parochial script.
+  Typically used inside vim.
+
+=lcu: 
+  sed filter for making links "safe for text2html". parochial script.
+  Typically used inside vim.
+
+less_ (symlink to "misc_for_scripts_or_interact.shinc"): _hbd()
+  hours between two dates.  Each date arg in any
+
+_license_add: 
+  "In place" edits scripts, inserting software license header 
+  within hard coded delimiters w/in script.
+
+_license_add.src: 
+  "In place" edits scripts, inserting software license header 
+  within hard coded delimiters w/in script.
+
+_linst (symlink to "_cinst"): 
+  For installing one script into _29r tree.
+
+logcheck01.1: 
+  summarize logs created by job wrapper script jobmon
+
+logcheck01.2: 
+  summarize logs created by job wrapper script jobmon
+
+_longlines_check: 
+  list: average length; line numbers and content for some 
+  of the longest lines in STDIN
+
+_lpinst (symlink to "_cinst"): 
+  For installing one script into _29r tree.
+
+ls_expired_expire-named-logs: 
+  Show a null separated of list expired log files
+  below a directory or list of dirs. Depends on log file
+  naming convention in function mk_log_expire_named w/in file
+  'mk_logs.shinc'.
+
+_ls (symlink to "synopsis-scripts"): 
+  List all _29r script synopses.  If used as filter, expects
+
+_ls_sym_links_sortby_linkname (symlink to "fileutils-misc.shinc"): 
+  bash file related functions for interactive or script use.
+
+_ls_sym_link_targets (symlink to "fileutils-misc.shinc"): 
+  bash file related functions for interactive or script use.
+
+ls_tsid_filter: 
+  filter typically driven by 'find'.  Prints "'ls -l' like" output on each
+  file and prepends a sortable (base 36) seconds (mtime) timestamp.
+
+lu: 
+  egrep your notes, notes files listed in ~/.${ourname}rc;
+  history in ~/.${ourname}_history.  Has parochial feature of
+  "tr \\r \\n" for *POI (point of interest) entries.
+
+_m42 (symlink to "misc._m4.shinc"): _MK()
+  filter, expands macros using: 
+
+_m42,Vn (symlink to "misc._m4.shinc"): _MK()
+  filter, expands macros using: 
+
+m4defs: 
+  source $_29r/package/$_29rev/main/etc/dirdefs,
+  then echo out "m4_" macro definitions for $_29rev, $_29r, $_29c.
+
+_m4: 
+  $ourname runs: 
+  m4 -P MINIMAL_29r_PATHNAMES_MACROS_FILE $_29lib/_chg_comment0.m4 $_29lib/_chg_quote0.m4 "$@"| FIX_QUADRIGRAPHS 
+  # generates SDTOUT
+    $ head -1 $_lib/_chg_quote0.m4  
+  # run manually to see, but do *not* put literal output in this synopsis!
+
+_m4.sed-src: 
+  $ourname runs: 
+  m4 -P MINIMAL_29r_PATHNAMES_MACROS_FILE $_29lib/_chg_comment0.m4 $_29lib/_chg_quote0.m4 "$@"| FIX_QUADRIGRAPHS 
+  # generates SDTOUT
+    $ head -1 $_lib/_chg_quote0.m4  
+  # run manually to see, but do *not* put literal output in this synopsis!
+
+_m4s: 
+  filter, expands macros using: make -rf $_lib/makefile_29r
+
+mailg_.shinc: mailg_()
+  generic simple mail client (wrapper) for multiple OSs
+
+_mailsimple (symlink to "misc_for_scripts_or_interact.shinc"): _hbd()
+  hours between two dates.  Each date arg in any
+
+_man2ascii (symlink to "misc_for_scripts_or_interact.shinc"): _hbd()
+  hours between two dates.  Each date arg in any
+
+_man2text (symlink to "fileutils-misc.shinc"): 
+  bash file related functions for interactive or script use.
+
+man-file-show_pathname_filter: 
+  Read man page file pathnames from STDIN and show contents.
+
+_manshow (symlink to "man-file-show_pathname_filter"): 
+  Read man page file pathnames from STDIN and show contents.
+
+_mcp (symlink to "_mail_as_file_copy"): help()
+  echo hostname, without DNS domain;
+
+md5sum_skipping_comments: 
+  filter, expecting list of files on STDIN.  Deletes
+  shell style comments, then does md5sum.
+
+mdraft (symlink to "batchmail1"): 
+  Convert an email msg into, 'at' job, scheduling an
+
+metaquoted-args_from-shortlist: 
+  metaquote args on STDIN using output from shell's xtrace option.
+
+_mg (symlink to "fileutils-misc.shinc"): 
+  bash file related functions for interactive or script use.
+
+_mhstore (symlink to "fileutils-misc.shinc"): 
+  bash file related functions for interactive or script use.
+
+misc_for_scripts_or_interact.shinc: _hbd()
+  hours between two dates.  Each date arg in any
+  format GNU date recognizes.
+
+misc_for_scripts_or_interact.shinc: _ybd()
+  years between two dates.  Each date arg in any
+  format GNU date recognizes.
+
+misc_for_scripts_or_interact.shinc: ff()
+  Convenience cut and paste tool. Type, edit, pipe to 
+  new unique scratchfile, or display current scratchfile.
+
+misc_for_scripts_or_interact.shinc: _cmd_pathnames()
+  Basenames or pathnames args converted to single null delimited string of pathnames.
+
+misc._m4.shinc: _MK()
+  filter, expands macros using: 
+  make -rf ${_lib:-$_29lib}/makefile_29r
+
+misc._m4.shinc: m4_run()
+  run 'm4 -P' on STDIN, silently run 'm4 -p' first on
+  '${@}' file.  By default first filters through cat_or_eval, next
+  special changequote used, '$(_29lib)/_29r_sh.m4' code macros
+  sourced, and post-m4 quadrigraphs run.
+
+misc._m4.shinc: m4_run()
+  takes no args, assumes '$TMPDIR/foo' contains macros to expand
+
+misc._m4.shinc: _m4s()
+  filter to run: autom4te -f -l M4sugar
+
+mkfdb.batch: 
+  create list of pathnames sorted by mod time for all local
+  [ext3] filesystems
+
+mkfonts00.batch: 
+  example code for creating a range of tex font sizes, up to 
+  very very large size.
+
+mkfonts01.batch: 
+  example code for creating a range of tex font sizes, up to 
+  very very large size.
+
+mk_logs.shinc: 
+  library of shell functions for script log file
+  creation and purging: mk_log_expire_named, mk_log_rotating
+  Comment: w/r to log purging.. this was written when I did not
+  know about logrotate.  Is logrotate available on Cygwin?
+
+mk_logs.shinc: purge_logs_expired_named()
+  Delete logs listed by ls_expired_expire-named-logs.
+
+mk_logs.shinc: mk_log_expire_named()
+  Logfile created w/mktemp, name suffix contains
+  number of days to live.  Expired logs are purged before new
+  one is created.
+
+mk_logs.shinc: purge_logs_rotating()
+  Applies to logs created by mk_log_rotating; requires you
+  supply max_day_age and log dir.
+
+mk_logs.shinc: mk_log_rotating()
+  Starts empty logfile; "rotating integer" is part of it's
+  name.  Names cycle through ( PERIODS * DAYS-IN-PERIOD ) days.
+  Expired logs are purged before new one is created.
+
+_MK: 
+  filter, expands macros using: make -rf $_lib/makefile_29r
+
+_mk_tmpf.shinc: _mktmp_()
+  shell function for creating a temp file or dir w/o mktemp.
+
+mount-points-local: 
+  list ext2,ext3 mount point directories, based on
+  'mount -t ext2,ext3' output.
+
+_mpage (symlink to "misc_for_scripts_or_interact.shinc"): _hbd()
+  hours between two dates.  Each date arg in any
+
+mpp: 
+  Starts a commandline/readline "shell" to control winamp
+  through winamp's clamp.exe (winapp mp3 player). (cygwin only)
+
+msg_popup_.tcl: 
+  show message in GUI/popup window
+  discretely - require 1 button push to reveal contents
+
+nap2: 
+  Given a GNU future-date-string; will sleep 'til then.
+  Acceptable args are those honored by 'date --date'.
+  Ex
+  $ourname now +20 min
+  $ourname 10am Monday
+
+net-basics.shinc: get_dotcom_soa()
+  DNS lookup SOA for 'com.'  Failure suggests Internet down.
+
+newlines_escape4tex: 
+  TBD
+
+ng (symlink to "batchmail1"): 
+  Convert an email msg into, 'at' job, scheduling an
+
+_non_mountpoint_pathnames (symlink to "fileutils-misc.shinc"): 
+  bash file related functions for interactive or script use.
+
+nop0: 
+  A do-nothing script to be used as a dummy daemon for
+  testing. STDOUT/ERR redirected to logfile. Never exits.
+
+_NotEmptyFile.shinc: 
+  File exists and is not empty. (Shell function.)
+  Helpful error msgs.
+
+NotEmptyFileWinPutclip: 
+  store non-empty windows file path (1st & only arg)
+  in windows clipboard
+
+_ntbackup: 
+  Wrapper for windows ntbackup.
+
+_par2_tex_list_items: 
+  filter to convert paragraphs to tex list items
+
+paragraph-flatten: 
+  Flatten paragraphs by swapping \n with \r, so each paragraph
+  is 1 line long.  A paragraph is delimited by one or more empty lines.
+  Value: grep matches return entire paragraph.  Also known by symbolic link
+  '_parf'.
+
+paragraph-random: 
+  Like fortune program. A filter that prints out a
+  random paragraph. Each paragraph must be separated with an empty
+  line. Code taken/adapted from the March 1992 "camel" perl book -
+  "Common Tasks with Perl", "SELECTING A RANDOM LINE FROM A FILE".
+
+paragraph_repeat: 
+  Filter to repeat paragraphs w/special tokens.  Originally
+  made to build 'weighted' "fortune files" for affirmconsole.
+
+_par_ddup: 
+  Filter to remove duplicate paragraphs.
+
+ParentDirsOfPath.filter: 
+  STDIN assumed to be list of pathnames.
+  Print parent directories of pathname, if they exist.
+
+_parf (symlink to "paragraph-flatten"): 
+  Flatten paragraphs by swapping \n with \r, so each paragraph
+
+passthruTextFilter_sh: 
+  Test script to demonstrate that bash can read text lines
+  from STDIN exactly, safely pass each line as a CLI arg to it's own
+  echo function, and echo back exactly what it came from STDIN.
+
+passthruTextFilterXargs_sh: 
+  # Test script to show that bash can read text lines 
+  from STDIN via: 
+  tr \\n \\0 |xargs -0 ...
+  and safely pass each line as a CLI arg to it's own custom
+  echo function, to echo back exactly what it came from STDIN.
+
+patch_long-static_ref-file.mak: 
+  make recipes for a type of patching
+  , saved in macros created by make defines
+
+path-ab: 
+  print absolute pathname for pathnames
+
+path-cygwin-minimal: 
+  Aid in setting default PATH for cygwin ssh logins (see below 
+  explanation by Corina).
+
+_path (symlink to "_PATH_report"): 
+  show PATH, flagging dups, and nonexistent dirs
+
+_pathnameAsFilename (symlink to "fileutils-misc.shinc"): 
+  bash file related functions for interactive or script use.
+
+path_prune2.shinc: 
+  accepts exactly 1 arg - a colon delimited PATH, then
+  delete the directory entries in that list from a copy of system
+  PATH, echo the new PATH to STDOUT
+
+_PATH_report: 
+  show PATH, flagging dups, and nonexistent dirs
+
+pathstems_uniq.filter: 
+  Filter, expecting pathnames starting w/ "./"
+  (typically from 'find' output.  These are converted to dirnames
+  (basenames dropped), these are then uniqued.  Useful w/tar --no-recursion -T
+  on a list of file pathnames - it adds in the matching dir pathnames so
+  dir permissions can be saved by tar.
+
+PathTestData%report: 
+  list an example of all possible dir pathname types.  Use
+  this to test these tools or functions like:
+  _basename
+  _dirname
+  path-ab
+
+_pcinst (symlink to "_cinst"): 
+  For installing one script into _29r tree.
+
+_pdf_explode (symlink to "misc_for_scripts_or_interact.shinc"): _hbd()
+  hours between two dates.  Each date arg in any
+
+period_in_revolution: 
+    Our integer calendar starts w/"0", increments by 1 after a
+  'period' of x days elapses, and eventually resets to 0 again
+  at end of a revolution where revolutions consist of a specified
+  integer number of periods ($periods).  Each period has a defined
+  length in days ($days_in_period).
+    This script outputs an integer, the current 'period date':
+    1st period  == "0"
+  last period == $periods - 1
+  
+perl_range_wo_dlims: 
+  Perl range filter that omits lines matching start and end
+  of range.
+
+pidtablecygcheck04: 
+  simple checks for "leftover" cygwin processes
+
+_pipestatusok.shinc: _pipestatusok()
+  (custom bash function) Put _pipestatusok after a pipe
+  usage: [_pipestatusok_ID="your comments"] _pipestatusok
+    Ex: 
+  foo|bar|thud;_pipestatusok || exit $?
+    Ex: 
+  foo|bar|thud;_pipestatusok_ID="describe your pipe" _pipestatusok  || exit $?
+  # ( _pipestatusok_ID env var is private to _pipestatusok function )
+
+pjsum: 
+  Personal work log filter, for time tracking work tasks.
+  Keywords: Time billing, time accounting, time card, project plan.
+
+pk-install1: 
+    install:  make (symbolic links) or rm (symbolic links) for a _29r package
+  _pk:      tar an entire package
+  _install: special mkdirs, and symbolic links only for 'main' package,
+  then all steps for normal install
+
+_pl (symlink to "rc4-2w"): 
+  Encrypt/decrypt text using RC4. Supports a scheme
+
+plsmk: 
+  Filter - STDIN is list of URLs to mp3, output is playlist
+
+plsmk: 
+  Filter - STDIN is list of URLs to mp3, output is playlist
+
+_pn_dirs_array_load.shinc: get_leftdir()
+  Set global var '_leftdir' to leftmost dir in pathname.
+  No checks done on filesystem.  
+  Fails for pathnames starting with "/" by design.
+
+_pn_dirs_array_load.shinc: load_dirs_array()
+  Load bash 'dirs_array' from pathname in 1st and only argument.
+  Each element is a simple directory; 1st member is leftmost dir.
+
+_pn (symlink to "path-ab"): 
+  print absolute pathname for pathnames
+
+_podcast_feed_has_no_enclosure_mp3s_filter (symlink to "misc_for_scripts_or_interact.shinc"): _hbd()
+  hours between two dates.  Each date arg in any
+
+poi_bal-paren-chk00: 
+  Reads poi text, aborts on first unbalanced delimiter.
+  The poi "point of information" initialism is provincial - I put
+  a few lines or pages of text notes in these "poi" blocks.
+
+poi_check00: 
+  A filter, that does advisory egreps checking for
+  unusual starts and stops to poi blocks. 
+  The poi "point of information" initialism is provincial - I put
+  a few lines or pages of text notes in these "poi" blocks.
+
+poi_flatten: 
+  Filter that selects and convert multi-line "poi" text
+  blocks delimited by {<[ ]>} into a single line, where \n becomes \r.
+  The poi "point of information" initialism is provincial - I put
+  a few lines or pages of text notes in these "poi" blocks.
+
+pre-dates: 
+  generate a series of dates to drive tickler email
+
+print-%.mak: 
+  debugging target for GNU make from book: "GNU Make
+  Unleashed" by John Graham-Cumming; "Makefile Debugging" chapter.
+    This "make include file" allows you to for example, dump the
+  value of $(HOME), by passing make the target:
+    print-HOME
+  
+_pr (symlink to "fileutils-misc.shinc"): 
+  bash file related functions for interactive or script use.
+
+_psu (symlink to "pathstems_uniq.filter"): 
+  Filter, expecting pathnames starting w/ "./"
+
+_purgedir_slow_simple: 
+  Cautious chatty non recursive deletes of most files in
+  subdirs you specify.
+
+_purgedir_slow_simple: 
+  Cautious chatty non recursive deletes of most files in
+  subdirs you specify.
+
+_purge: 
+  purge old files below specified dirs. Useful when you
+  prefer not to risk a mistake w/'rm -rf'.
+
+_quote_stdin: 
+  cat STDIN nested inside specified open and close quote strings. 
+
+r76z: 
+  count tape files, then dd each one, counting bytes
+  May be used in recovery, so keep it stand alone.
+
+_rangrep (symlink to "perl_range_wo_dlims"): 
+  Perl range filter that omits lines matching start and end
+
+rc4-2w: 
+  Encrypt/decrypt text using RC4. Supports a scheme
+  for host password encrypt/decryption.  For usage:
+  $ourname --help 
+
+rc4-2w,Vn: 
+  Encrypt/decrypt text using RC4. Supports a scheme
+  for host password encrypt/decryption.  For usage:
+  $ourname --help 
+
+rcsbu: 
+  Recursively find rcs source and history files in specified
+  dirs, tar RCS ",v" files (history archives), and related current
+  standalone (non RCS) version; archive these files to a "rotation-named"
+  tar.gz file.
+
+_rcsfind: 
+  find RCS history files and dirs, also any other items
+  in RCS dirs.
+
+rcs_has_lock: 
+  Takes its STDIN from rcs rlog, and prints short msg like
+  'locked by [build]' if an rcs lock exists, only then does it exit
+  with status 0.  This script is possibly obsolete/not used.
+
+rcs_history_show_01.ruf: 
+  tac  STDIN from `rlog -d"DATERANGE_HERE" foo` and
+  parse STDIN to run rcsdiffs repeatedly. 'tac' results in old to
+  new date order.
+
+rcs-uncontroled_find: 
+  find files below indicated dirs w/no RCS history files.
+
+read_user-at-domain_in_mail_header: 
+  parses single email header, trying to
+  recognize and then output only the 'user@domain' portion
+  ( exits w/ status 1 if not found )
+
+requote_args_using_xtrace.shinc: requote_args_using_xtrace()
+  Use shell xtrace option to meta quote "$@".
+  Our output string may be:
+  - written to a script file and later run by invoking the script.
+  - run in current shell as in:
+  eval OUROUTPUTHERE
+  - run by bash as in
+  echo OUROUTPUTHERE|bash
+
+rlog_line-chg-cnt-summary: 
+  1 line summary of recent rcs chgs 
+  provincial - only used by one website related makefile of mine
+
+_rmcm (symlink to "comments_strip_"): 
+  Filter to strip comments from scripts.
+
+rmemptydirs: 
+  perl script to delete empty dirs below specified dirs, provided
+  the empty dir is old enough.
+  old script, works fine, but could use touch ups Sat 18 Sep 2010 
+
+rm_old.NNdaY-files: 
+  Find ".NNday named" temp files
+  below a directory or list of dirs, delete them if old enough, 
+  otherwise report each non deleted pathname to STDOUT.
+
+_rmtmp_dir: 
+  remove temp sub dir(s) one level below /tmp or $HOME/tmp  
+  Sanity checking to block relative or other unsafe pathnames.
+  keywords: rm -rf tmpdir
+
+_rsync_dest: 
+  lookup rsync destination pathname for a given dir
+
+_rsync: 
+  convenient wrapper to rsync; for ssh *pushes* CWD to remote host
+
+s2f (symlink to "save2fifo"): 
+  Make a fifo (currently in a fixed location), which
+
+save2fifo: 
+  Make a fifo (currently in a fixed location), which
+  creates a new temp file (to a currently fixed subdir ) each time
+  a write to this fifo is completed.
+
+scratchFile_ (symlink to "misc_for_scripts_or_interact.shinc"): _hbd()
+  hours between two dates.  Each date arg in any
+
+_scripts_overview: 
+  List public scripts below _29r tree (scripts overview).  
+  Uses filter to ignore private, or "in work", or *._m4, and others.
+
+_SDsafe.shinc: _SDsafe()
+  set owner, group, and DACL to the most common windows value
+
+sector0_bu: 
+  save sector zero of all disks; monitor chgs
+
+sf (symlink to "fileutils-misc.shinc"): 
+  bash file related functions for interactive or script use.
+
+_shl (symlink to "_shloginjob"): 
+  run bash job after running interactive login, thus enabling
+
+_shloginjob: 
+  run bash job after running interactive login, thus enabling
+  functions, and aliases. Job defined by either STDIN or interactive
+  read.  (Experimental - of dubious value? )
+
+_shof (symlink to "fileutils-misc.shinc"): 
+  bash file related functions for interactive or script use.
+
+_show_file_as_text (symlink to "fileutils-misc.shinc"): 
+  bash file related functions for interactive or script use.
+
+_shuffle0.fltr: 
+  shuffle lines ( or paragraphs ) in STDIN.  ( not done/ in work )
+
+simple_command_basename (symlink to "simple_command_readtoarg0"): 
+  read simple command, identifying env assignments
+
+simple_command_env_assignments (symlink to "simple_command_readtoarg0"): 
+  read simple command, identifying env assignments
+
+since: 
+  show time delta from now to a specified date, where
+  date is specified in any format understood by "GNU date"
+
+sleep_until.shinc (symlink to "nap2"): 
+  Given a GNU future-date-string; will sleep 'til then.
+
+_smailsend: 
+  minimal tool to send SMTP e-mail, wrapper around Net::SMTP
+
+_snapshot-setup00: 
+  assist in installing a cygwin snapshot
+
+_soa (symlink to "misc_for_scripts_or_interact.shinc"): _hbd()
+  hours between two dates.  Each date arg in any
+
+_sortfiles_find_or_filter (symlink to "fileutils-misc.shinc"): 
+  bash file related functions for interactive or script use.
+
+_splits: 
+  Write STDIN to various temp files in CWD. switch to a new
+  output file (string-incrementing the filename), w/a new filename suffix
+  after each line in STDIN like
+  #_file_split suffix: NEWSUFFIXHERE
+
+_sponge: 
+  soak up all standard input; and only then, write that input
+  to PATHNAME  or STDOUT
+
+ssh-agls: 
+  Save ssh SSH_AGENT_PID and SSH_AUTH_SOCK to
+  $HOME/.ssh/agent_now_running, so that it may be sourced by new
+  shells.  Also saves output of 'ssh-add -ls'.  Useful for systems
+  that do not have keychain.
+
+stalefile_updated: 
+  Via polling watch modification timestamp of a file, and email
+  or run a specified command if it changes.
+
+stdin2tmpf: 
+  STDIN copied to $TMPF; then runs:
+  "$@" $TMPF; exit $?
+  First and perhaps only use: to allow m4 to be run as a filter.
+
+strip_my_t2h_comment_blocks00_20150307: 
+  perl filter that omits my '#_t2h{ #_t2h\}' comment blocks.
+  parochial script.
+
+strip_my_t2h_comment_blocks01: 
+  perl filter that omits my '#_t2h{ #_t2h\}' comment blocks.
+  parochial script.
+
+_subst_nested.pl: 
+  Filter: runs a subst (substitute) command on a regex
+  defined subset of the line.  The subset may appear multiple
+  times on the line.
+
+suf-rm.fltr: 
+  STDIN should be 1 pathname/line, strip off specified
+  suffix, if that new file is non empty then, echo the file name.
+
+sum-field.fltr._m4x: 
+  filter; prepends running total numbers found in
+  given field
+  default field number == 2 (counting from '1')
+  default delim == :
+
+sum-field.fltr: 
+  filter; prepends running total numbers found in
+  given field
+  default field number == 2 (counting from '1')
+  default delim == :
+
+svn_lsR: url_as_filename()
+  file basename part of URL
+
+_synopsis (symlink to "_synopsis.shinc"): 
+  Print Synopsis headers from uqjau scripts, 
+
+synopsis-scripts: 
+  List all _29r script synopses.  If used as filter, expects
+  pathnames on STDIN.
+
+_synopsis.shinc: 
+  Print Synopsis headers from uqjau scripts, 
+  and functions.
+
+sysconf_ls: 
+  check in snapshot of host's (Linux) system
+  configuration files to RCS archive. Briefly report some basics
+  of system configuration. Log all steps.
+
+t2h_and_passthru: 
+  (provincial) 
+
+tapefiles_gz_readtest2: 
+  count tape files, then in parallel: dd each one, counting bytes
+  and gzip -d to md5sum.
+  May be used in recovery, so keep it stand alone.
+
+tapefiles_readtest2-bak-111127: 
+  count tape files, then dd each one, counting bytes
+  May be used in recovery, so keep it stand alone.
+
+tapefiles_readtest: 
+  count tape files, rewind, and read each one, counting bytes
+
+_tape_utils.shinc: 
+  shell functions I have used for DDS[23] drives
+  - (overloaded) rsh
+  - _mt
+  - get_tapefile_index
+  - rewind_1_file
+  - (overloaded) tar
+  - untar_1tapefile_to_devnull
+  - tar_filesystem
+
+_tape_utils.shinc: rsh()
+  overload 'rsh' as ssh for use with tar, when tarring to
+  remote tape drive
+
+_tape_utils.shinc: _mt()
+  wrapper for mt when using to remote tape drive; uses
+  ssh to remotely run mt
+
+_tape_utils.shinc: get_tapefile_index()
+  where tapeindex is 0 at start of tape, 1 after skipping 1st tape
+
+_tape_utils.shinc: _get_block_size()
+  (tape block size) TBD.. In variable block mode
+  (setblk 0), there appears to be a maximum block size.  For my
+  1st DDS3 tape it is 16K.
+
+_tape_utils.shinc: _GET_BLK_SIZE()
+  calls _get_block_size, sets SHELL var BLKSIZE, tries to
+  have no impact on tape position
+  TBD -- does this work, is it used?!
+
+_tape_utils.shinc: rewind_1_file()
+  rewind 1 tape file. Calls _mt.
+
+_tape_utils.shinc: _tar()
+  GNU tar wrapper to support remote tape drive
+
+_tape_utils.shinc: untar_1tapefile_to_devnull()
+  untar to no where, just count chars
+
+_tape_utils.shinc: tar_filesystem()
+  tar a directory, staying in it's filesystem.  Modify exit
+  code, by running tar STDERR output through 'gnutar_ok'.  This function
+  'cd's to the directory before starting tar.
+
+_tar_dir_ (symlink to "fileutils-misc.shinc"): 
+  bash file related functions for interactive or script use.
+
+_tar_tf_touch: 
+  "tar tf" "touch". Untar archive, then empty out all
+  files, preserving timestamps.  Positions one to find them
+  w/'locate'. "tar tf touch"
+
+_tex2pdf: 
+  A filter: STDIN tex compiled and output to STDOUT as pdf
+
+tex-article-templ-w-macros: 
+  tex template used by '_2tex' filter.
+
+text-editor_safe4win: 
+  Runs $EDITOR on TEMPFILE copy of YOURFILE, then:
+  cat TEMPFILE > YOURFILE; to preserve windows perms.
+  (Cygwin only)
+
+_textfiles_only: 
+  Pathname filter, where STDIN is null delimited and output
+  is text file pathnames only.
+
+_toascii (symlink to "fileutils-misc.shinc"): 
+  bash file related functions for interactive or script use.
+
+_totf (symlink to "sum-field.fltr"): 
+  filter; prepends running total numbers found in
+
+_toutf8 (symlink to "fileutils-misc.shinc"): 
+  bash file related functions for interactive or script use.
+
+tsid.pl.func.inc: 
+  tsid function: represent current time in seconds as
+  lower case 7 char base 36 string
+
+tsid.pl: 
+  calls tsid function which converts current time in
+  seconds as lower case 6 char base 36 string
+
+_twget (symlink to "fileutils-misc.shinc"): 
+  bash file related functions for interactive or script use.
+
+_txt-any: 
+  Count text line ending types; binary files OK.
+  Useful for troubleshooting mysteries w/unusual files or file formats.
+
+_txt: 
+  count lines ending with \n, and \r\n separately; ie
+  total DOS text lines, and UNIX text lines separately.  If any
+  \r is not at end of line, display those lines and exit w/code 2.
+
+typescript-scrub: 
+  Filter files created by 'script' utility removing
+  TERMinal escape codes.
+
+_ud: 
+  update (re-install, leaving config files alone) uqjau
+
+_untar_pkg.shinc: _untar_pkg()
+  Untar tarfile to temp dir, and echo pathname. Assumes
+  untar creates exactly 1 subdir; usually true for software packages.
+
+_untar_pkg.shinc: _untar_pkg()
+  create temp scratch dir and cd to it. Default parent
+  is ~/tmp.
+
+_untartmp (symlink to "_untar_pkg.shinc"): _untar_pkg()
+  Untar tarfile to temp dir, and echo pathname. Assumes
+
+_untar_URL (symlink to "_untar_URL.shinc"): _untar_URL()
+  wget tarfile and untar to temp dir, echo pathname to
+
+_untar_URL.shinc: _untar_URL()
+  wget tarfile and untar to temp dir, echo pathname to
+  toplevel subdir in untarred temp dir.
+
+unzip_ear_recursively: 
+  unzip ear files, and the zip, war, or jar archives within
+
+updatedb.win.batch: 
+  Windows specific wrapper for 'updatedb-rootdirs-w-spaces'.
+
+update-packages: 
+  rsyncs $ref_user@$ref_host:$ref_dir to $_29r's parent dir
+  on local host.  These env vars are read from $_29eloc/${ourname}rc.
+
+update-rsync2-cwd: 
+  rsync $ref_user@$ref_host:$ref_dir to CWD.  A backup is
+  made first.
+
+update-team-etc: 
+  
+_utf8 (symlink to "fileutils-misc.shinc"): 
+  bash file related functions for interactive or script use.
+
+_uz (symlink to "unzip_ear_recursively"): 
+  unzip ear files, and the zip, war, or jar archives within
+
+_varappend.shinc: _var_append()
+  Append text to value of a pre-existing env var.
+  ${3:-$'\n'}"$2" appended to value of env var $1. ie delimiter
+  defaults to \n, but can be set from $3.
+
+virtusertable_bounce_old_aliases: 
+  Filter /etc/aliases to generate virtusertable 
+  'nouser 550 No such user' entries for commented out aliases.
+
+_vwg (symlink to "fileutils-misc.shinc"): 
+  bash file related functions for interactive or script use.
+
+wcd-win.shinc: 
+  for changing to several specific commonly used windows dirs
+
+_wfget (symlink to "_fget"): 
+  use wget (or curl [deprecated]) to down load URLs
+
+_wfi.shinc: _wfi()
+  report windows ACL and all timestamps for given pathname
+
+_wfi.shinc: _ciinfo()
+  generate report with top banner for a given windows pathname.
+  intended to be part of VCS check in comment
+
+_wgetURLsOnSTDIN (symlink to "fileutils-misc.shinc"): 
+  bash file related functions for interactive or script use.
+
+wgrep (symlink to "misc_for_scripts_or_interact.shinc"): _hbd()
+  hours between two dates.  Each date arg in any
+
+_win_domainname.shinc: 
+  Use nbtstat -a to show windows domain name or "." in
+  not in a domain.
+
+win_file_tools.function.shinc: 
+  TBD/ the following bash functions
+    _xcpf_log_chk()
+  _xcpf()
+  _schown()
+  _setprot()
+  group_members_AD00()
+  cac()
+  xcac()
+  _not_owned_by_admin00()
+
+win_file_tools.function.shinc: _xcpf()
+  Wrapper for windows xcopy. Only supports copying 1
+  file at a time.  By default permissions are saved.  xcopy output is
+  saved to temp file, which is parsed for errors after copy.
+
+win-processes.shinc: _pslist()
+  Windows pslist task mgr like behavior w/%CPU 
+  Ex
+  _pslist idle
+
+win-processes.shinc: psl()
+  wrapper for psloglist, converting output to UNIX text.
+
+win-processes.shinc: cygpidlu()
+  cygwin to windows pid. grep for a cygwin PID in [non /proc]
+  cygwin ps table - to show winpid
+
+win-processes.shinc: winpidlu()
+  grep for a windows PID in [non /proc] cygwin ps table
+  windows to cygwin pid
+
+win-processes.shinc: _top()
+  wrapper for windows pslist
+
+win-processes.shinc: pslists()
+  wrapper for windows pslist, about same as "_top" but
+  shows *all* processes
+
+_wmkdir.shinc: _wmkdir()
+  Calls [cmd /c mkdir]. Supports -p; multiple dirs.  
+  Depends on _wmkdirR.  Is called by interactive shell: _wmkdir
+
+_wmkdir.shinc: _wmkdirR()
+  implements 'mkdir -p'. Called by _wmkdir
+
+wrap-text-lossless: 
+  Minimal text wrap filter, based on perl Text::Wrap.
+  Wrapped lines prefixed w/"*** ".
+  Good for code with long lines; you want to show where you wrapped.
+
+_wtouch.shinc: _wtouch()
+  Windows 'touch'.
+  BUG: does not chg timestamps, but will create new empty file
+
+wvi (symlink to "text-editor_safe4win"): 
+  Runs $EDITOR on TEMPFILE copy of YOURFILE, then:
+
+_xcpd: 
+  cygwin wrapper for windows xcopy directory copying
+
+_xcpf: 
+  ourname FILE1 [FILE2 ...] DESTDIR|DESTFILE.  A wrapper
+  for windows xcopy.
+
+yamlish_data2csv_00: 
+  Convert one of my yaml like record formats to csv.
+  Example data: human address book.  A parochial script.
+
+yamlish_data2csv_01: 
+  Convert one of my yaml like record formats to csv.
+  Example data: human address book.  A parochial script.
+
+_ybd (symlink to "misc_for_scripts_or_interact.shinc"): _hbd()
+  hours between two dates.  Each date arg in any
+
+_yum-groupinfo-simple: 
+  list packages in yum groups to STDOUT in simple format 
+  suitable for piping to STDIN if another script
+
+_yum-group-provides: 
+  List yum group name that provides a single package
+
+zipzips: 
+  find all jars, ears, wars, zip files below given
+  dir and save them in one zip file.
+

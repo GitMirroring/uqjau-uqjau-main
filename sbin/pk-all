@@ -1,0 +1,125 @@
+#!/usr/bin/env bash
+set -eu
+
+# -------------------------------------------------------------------- 
+# Synopsis: collect _29r packages into single tar archive
+# -------------------------------------------------------------------- 
+
+# -------------------------------------------------------------------- 
+# Usage: $ourname [-A] [-d TAR_DIR] [-p PACKAGE_DIR]
+# -------------------------------------------------------------------- 
+# Options:
+#           -A      include "*.priv-*" (private packages)
+#           -R      include rough code
+# -------------------------------------------------------------------- 
+
+# --------------------------------------------------------------------
+# $Source: /usr/local/7Rq/package/cur/main-2010.11.26/sbin/RCS/pk-all._m4,v $
+# $Date: 2012/01/16 13:59:12 $ GMT    $Revision: 1.7 $
+# --------------------------------------------------------------------
+
+# ====================================================================
+# Copyright (c) 2010, 2011, 2012 Tom Rodman <Rodman.T.S@gmail.com>
+# --------------------------------------------------------------------
+
+# == Software License ==
+# This file is part of uqjau.
+#
+# uqjau is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# uqjau is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with uqjau.  If not, see <http://www.gnu.org/licenses/>.
+# ---
+
+# --------------------------------------------------------------------
+# Define dir var definitions for _29r tree
+#   for script located anywhere (ie not in _29r tree):
+# --------------------------------------------------------------------
+
+  eval "$(_29r_dirdefs)"
+
+  # after all hosts have newer bash, try:
+    # source <(_29r_dirdefs)
+    # (fails in env -i ... in older bash)
+#--
+
+ourname=${0##*/}
+
+# ==================================================
+# parse commandline switches
+# ==================================================
+opt_true=1 OPT_d="" OPT_v="" OPT_R=""
+while getopts RAvd:p: opt_char
+do
+  # save info in an "OPT_*" env var.
+  test "$opt_char" != \? && eval OPT_${opt_char}="\"\${OPTARG:-$opt_true}\"" || false
+done
+shift $(( $OPTIND -1 ))
+unset opt_true opt_char
+
+## archive name and pathname
+
+arc_name=pkgs.tar.gz
+arcdir=$(set -e;cd ${OPT_d:-/tmp}; pwd -P)
+  # convert to absolute path
+archive=$arcdir/$arc_name
+
+## cd to package dir
+## allow override of package dir
+if ! test -n "${OPT_p:-}";then
+  cd $_29r/package/$_29rev
+else
+  cd "$OPT_p"
+fi
+
+## create tar file for each package in $tmpdir
+tmpdir=$(mktemp -d /tmp/$ourname.XXXXXXXXXX)
+[[ -n ${OPT_A:-} ]] && { NoShow_priv_packages="";} || { NoShow_priv_packages=1;}
+
+# Obsolete: assumption: each _29r package name contains -[0-9][0-9][0-9][0-9]
+#
+# handy example:
+#   $ \ls -d *-[0-9][0-9][0-9][0-9]* |head -3
+#   anon.priv-2012.01.15
+#   arith-2010.11.28
+#   auth-2011.04.03
+
+# Dir naming relaxed, it's enough if they contain a dash "-".
+for d in \
+  $(find \
+    $(find . -maxdepth 1 \
+        ${NoShow_priv_packages:+-name "*.priv-*" -prune -o} \
+        -type d -name "*-*" -print
+    )  -maxdepth 1 -name _pkg
+  )
+do 
+  if ! (
+    set -eu
+    cd ${d%/_pkg}
+    pwd
+    ./_pkg ${OPT_R:+-R} -l $tmpdir
+  )
+  then
+    exit $?
+  fi
+done
+
+## combine all in tar archive
+(
+    cd $tmpdir
+    tar zcf $archive *.gz
+    ls -log $archive
+    [[ -z $OPT_v ]] || echo pkgs_archive=\"$archive\"
+)
+
+## cleanup
+rm -f $tmpdir/*.gz
+rmdir $tmpdir

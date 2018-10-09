@@ -1,0 +1,60 @@
+#!/bin/false -this_should_be_sourced
+
+# -------------------------------------------------------------------- 
+# Synopsis: creates default .../package/$_29rev/main/etc/dirdefs, since
+#   'dirdefs not found' prior to sourcing us
+# -------------------------------------------------------------------- 
+
+# ====================================================================
+# Copyright (c) 2010, 2012 Tom Rodman <Rodman.T.S@gmail.com>
+# --------------------------------------------------------------------
+
+# == Software License ==
+# This file is part of uqjau.
+#
+# uqjau is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# uqjau is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with uqjau.  If not, see <http://www.gnu.org/licenses/>.
+# ---
+
+# ====================================================================
+# RCS INFORMATION (do not touch fields bounded by $)
+# --------------------------------------------------------------------
+#     $Date: 2012/01/22 13:02:08 $   (GMT)
+# $Revision: 1.5 $
+#   $Author: rodmant $ (aka last changed by)
+#   $Locker: rodmant $
+#   $Source: /usr/local/7Rq/package/cur/main-2010.11.26/slib/RCS/seed_dirdefs.shinc._m4,v $
+#      $Log: seed_dirdefs.shinc._m4,v $
+#      Revision 1.5  2012/01/22 13:02:08  rodmant
+#      *** empty log message ***
+#
+# -------------------------------------------------------------------- 
+
+source $_29r/package/$_29rev/main/etc/_dirdefs.static
+cp $_29r/package/$_29rev/main/etc/dirdefs.templ $_29r/package/$_29rev/main/etc/dirdefs
+
+#--
+seed_dirdefs_msg=${main_install_warnings:-$(mktemp /tmp/seed_dirdefs_msg.XXXXXXXX)}
+  # so message can be displayed more than once
+
+sed -e 's~^  ~~' > $seed_dirdefs_msg <<__eohd
+  ${BASH_SOURCE[0]}:WARNING: $_29r/package/$_29rev/main/etc/dirdefs was not found.
+     so created one using template:
+      $_29r/package/$_29rev/main/etc/dirdefs.templ
+  Please plan on editing:
+    $_29r/package/$_29rev/main/etc/dirdefs
+
+__eohd
+cat $seed_dirdefs_msg
+
+sleep 3

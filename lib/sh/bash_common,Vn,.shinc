@@ -1,0 +1,779 @@
+#!/bin/false -should-be-sourced
+# --------------------------------------------------------------------
+# Synopsis: script initialization, functions, and signal handlers
+#           to be sourced by bash scripts
+# --------------------------------------------------------------------
+# Usage: source $ourname
+# --------------------------------------------------------------------
+# Environment:
+#   _save_tempfiles                   "yes" enables
+#   _emailnotify                      email address of script support person(s)
+#   _email_if_dying_on_trapped_sig    "yes" enables
+#   _email_on_unexpected_exit         "yes" enables
+#
+# Hardcoded:
+#   unexpected_exit_code              exit code when now no 'exit' 
+#                                     statement in script (see trap "_handle_EXIT_sig")
+# Global vars (think "read only"):
+#   ourname                           basename of the script that "sourced us"
+#   Ourname                           pathname of script that "sourced us"
+#   ourdir                            dirname of $0
+#   TSID                              base36 startup timestamp ID string
+#   jobid                             ${TSID}.$$ (used as part of logfile names)
+#   _start_dir                        starting dir
+#   _start_time                       start date and time
+#   _errlog                           error log file in /tmp
+#   _we_are_running                   flag file - usually rm'd as script ends
+#   our_args                          array of original commandline args
+#   USERNAME                          set to: id -n -u
+#   
+# -------------------------------------------------------------------- 
+
+# -------------------------------------------------------------------- 
+# functions overview 
+#
+#   sourced functions:
+#     errlog()
+#     die()
+#     _hostname_short()
+#     mailg_()
+#     mk_log_expire_named()
+#     mk_log_rotating()
+#     _pipestatusok()
+#     purge_logs_expired_named()
+#     purge_logs_rotating()
+#     help_from_header()
+#     _help
+#       # for building help from your script's synopsis header
+#
+#   details:
+#     _mktmpf()
+#       # creates 1 empty temp file, pass in '-id="yournamehere"' for
+#       # sensible file name
+#     _mktmpfiles()
+#       # by default: 3 empty temp files, w/var names $tmpf0 .. $tmpf2
+#     '_cleanup' function which your script may define, is supported as part of 
+#        _our_cleanup function which:
+#          # Deletes the "/tmp/${ourname}.${jobid}.*" files,
+#          # but not     "/tmp/${ourname}.${jobid}_*" files.
+#
+#   listing all functions used by this code:
+#     egrep '^source |\(\)' $_lib/bash_common.shinc
+#     fgrep '()' $_lib/{errlog.shinc,mailg_.shinc,_hostname_short.shinc,_pipestatusok.shinc} \
+#       $_lib/{mk_logs.shinc,help_from_header.shinc}
+# -------------------------------------------------------------------- -end-of-help-
+
+# ====================================================================
+# RCS INFORMATION (do not touch fields bounded by $)
+# --------------------------------------------------------------------
+#     $Date: 2012/10/20 17:31:30 $   (GMT)
+# $Revision: 1.59 $
+#   $Author: rodmant $ (aka last changed by)
+#   $Locker: rodmant $
+#   $Source: /usr/local/7Rq/package/cur/main-2010.11.26/lib/sh/RCS/bash_common.shinc,v $
+#      $Log: bash_common.shinc,v $
+#      Revision 1.59  2012/10/20 17:31:30  rodmant
+#      *** empty log message ***
+#
+#      Revision 1.56  2012/07/20 21:39:31  rodmant
+#      *** empty log message ***
+#
+#      Revision 1.54  2012/02/04 14:14:07  rodmant
+#      *** empty log message ***
+#
+#      Revision 1.53  2012/01/28 20:03:06  rodmant
+#      *** empty log message ***
+#
+#      Revision 1.46  2010/10/23 13:55:12  rodmant
+#      *** empty log message ***
+#
+#      Revision 1.40  2010/09/12 14:39:48  rodmant
+#      *** empty log message ***
+#
+#      Revision 1.39  2010/09/12 01:13:08  rodmant
+#      *** empty log message ***
+#
+#      Revision 1.38  2010/09/09 23:51:55  rodmant
+#      *** empty log message ***
+#
+#      Revision 1.37  2010/08/19 01:35:39  rodmant
+#      *** empty log message ***
+#
+#      Revision 1.36  2010/08/07 02:02:52  rodmant
+#      *** empty log message ***
+#
+#      Revision 1.35  2010/07/04 13:42:34  rodmant
+#      *** empty log message ***
+#
+#      Revision 1.34  2010/07/03 15:30:59  rodmant
+#      *** empty log message ***
+#
+#      Revision 1.32  2010/03/14 17:19:03  rodmant
+#      *** empty log message ***
+#
+#      Revision 1.31  2010/03/05 00:43:55  rodmant
+#      *** empty log message ***
+#
+#      Revision 1.30  2009/10/21 13:10:28  rodmant
+#      *** empty log message ***
+#
+#      Revision 1.29  2009/07/07 19:56:27  rodmant
+#      *** empty log message ***
+#
+#      Revision 1.28  2009/06/28 01:47:21  rodmant
+#      *** empty log message ***
+#
+#
+# --------------------------------------------------------------------
+
+# ====================================================================
+# Copyright (c) Jul 2009, 2010 Tom Rodman <Rodman.T.S@gmail.com>
+#
+# This file is part of uqjau.
+#
+# uqjau is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# uqjau is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with uqjau.  If not, see <http://www.gnu.org/licenses/>.
+# --------------------------------------------------------------------
+
+set -e
+  # set 'errexit' shell option
+  # "Exit immediately if a simple command exits with a non-zero status."
+
+set -u
+  # sets option 'nounset'
+  # Treat unset variables as an error when performing parameter
+  # expansion.  If expansion is attempted on an unset variable, the
+  # shell prints an error message, and, if not interactive, exits with
+  # a non-zero status.
+
+_setglobalvars() 
+{
+  # ==================================================
+  # Synopsis: Sets _start_time, _start_dir, ourname, ourdir, USERNAME,
+  # _errlog, _we_are_running
+  # ==================================================
+  _start_time=$(date)
+  _start_dir=$(pwd -P)
+
+  ourname=${0##*/}
+  ourdir=$(set -e;cd "${0%/$ourname}"; pwd -P)
+    # may be useful dir for "rc" config files
+  Ourname=$0
+  TSID=$(set -e;$_29c/tsid.pl)
+  jobid=${TSID}.$$
+
+  USERNAME=${USERNAME:-$(set -e;id -n -u)}
+    # USER, USERNAME, LOGNAME
+    #  not sure which is best, but USERNAME is defined in Windows XP and
+    #  Fedora Core 10; LOGNAME is not defined by Windows XP
+
+  #--
+
+  _errlog=/tmp/${ourname}.${jobid}_err.log
+    # function errlog() is hardcoded to write to $_errlog
+
+  _we_are_running=/tmp/${ourname}.running_or_killed.$jobid
+
+}
+
+source $_29lib/errlog.shinc
+
+_SIGERR_handler()
+{
+  # -------------------------------------------------------------------- 
+  # Synopsis: SIGERR trap code. Logs debug info before script exit.
+  # Skips cleanup.
+  # -------------------------------------------------------------------- 
+  local last_command_returned=$?  
+    # careful - must be 1st line in function
+
+  local last_command=${BASH_COMMAND-"OOPs BASH_COMMAND not defined"}
+
+  # if bash's errexit option is set, then this function should NEVER RETURN
+  # otherwise we log a warning to the error log
+
+  local trap_instance=${1:-}
+
+  if shopt -q -o errexit; then
+  #{
+    # errexit set
+
+    # ignore sigs ERR and EXIT:
+      trap : ERR
+      trap : EXIT
+
+    errlog "$FUNCNAME: (trap on ERR fired), offending command returned: [$last_command_returned]"
+
+    test -n "${trap_instance}" && \
+    errlog -q "  trap instance: $trap_instance"
+
+    #TBD once all bashes upgraded, get rid of this 'case $BASH_VERSION in'..
+    case $BASH_VERSION in
+      2*|3.0*)
+      ;;
+      *)errlog -q "  \$BASH_COMMAND (ie last command prior to script abort): "
+        errlog -q "    $last_command"
+      ;;
+    esac
+
+    _pre_death_errlog
+
+    {
+    echo
+    _explain_errexit_concept
+    _try2_show_log_location
+
+    } >> $_errlog 2>&1
+
+    if test "${_email_on_unexplicit_exit:-}" = yes
+    then
+      : ${_emailnotify:=$USERNAME}
+      errlog -q "e-mailing ${_emailnotify} \"$_errlog\"; unexplicit exit due to SIGERR"
+      mailg_ \
+        -s"$ourname: exited due to SIGERR/errexit - nonzero [$last_command_returned] command stat" \
+        -t${_emailnotify} < $_errlog || true
+    fi
+
+    rm -f "$_we_are_running"
+
+    # do NOT cleanup ;
+    # leave any remaining temp files to allow debugging
+
+    # #################################################################### 
+    # now control flow goes back to the implicit exit triggered by
+    # the SIGERR. The script exitstatus will be that of the failed
+    # command
+    # #################################################################### 
+
+  #}
+  else
+    # shell option errexit not set
+    errlog -vs "$FUNCNAME: sig ERR trapped, last command returned [$last_command_returned]"
+
+    test -n "${trap_instance}" && \
+    errlog -q "  trap instance: $trap_instance"
+
+    errlog -q "  last command: [$last_command]"
+
+    if test ${last_command_returned:-} != 0
+    then
+      errlog -qb "$FUNCNAME: IGNORING sig ERR, since bash \"errexit flag\" *not* set"
+    else
+      # $last_command == 0
+      sed -e 's/      //' <<______eohd  |errlog -q -
+        Unknown reason for receiving sig ERR (internal script error?),
+        so exiting with arbitary code 3.
+______eohd
+      exit 3
+    fi
+
+  fi
+}
+
+_pre_death_errlog()
+{
+  # -------------------------------------------------------------------- 
+  # Synopsis: Is called by _SIGERR_handler
+  # -------------------------------------------------------------------- 
+  echo "$FUNCNAME running.." >&2
+    # runs df, takes some time
+  
+  if ! test -f "$_we_are_running"
+  then
+    : assume we have been called once before, so just return
+    return 0
+  fi
+
+  # used by '_SIGERR_handler', and '_handle_fatal_sig'
+  echo "# $ourname startup info:" >>$_errlog
+  (sed -e 's/^/  %% /' $_we_are_running ; echo) >> $_errlog 
+    # save script startup info (output from '_snapshot_self')
+
+  # snapshot some current data for post mortum
+  errlog -q "## $FUNCNAME collecting data for [$_errlog] prior to exit."
+
+  {
+  set -x
+    date
+    set |sed -e 's~^~set: ~'
+    echo
+    df --local -h
+    type top &>/dev/null && top n 1 b
+    echo
+    ps -el
+    echo
+    ulimit -a
+  set +x
+
+  echo "^^^ #### end-of $FUNCNAME output"
+  echo
+  } >> $_errlog 2>&1
+
+}
+
+_explain_errexit_concept()
+{
+# -------------------------------------------------------------------- 
+# Synopsis: Give help/explain bash errexit flag (set -e).
+# -------------------------------------------------------------------- 
+  sed -e 's~^  ~~' <<__EOHD
+  bash's errexit flag was set, and the last command failed.
+
+  This flag may have been set with the command 'set -e' or 'set -E',
+  or 'set -o errexit'.
+
+__EOHD
+}
+
+_try2_show_log_location()
+{
+        # -------------------------------------------------------------------- 
+        # Synopsis: Try to show pathname of script logfile.
+        # -------------------------------------------------------------------- 
+        if test -s "${log:-}"
+        then
+          sed -e 's~^        ~~' <<__________EOHD
+          Found non-empty log file:
+            $log
+
+__________EOHD
+        else
+          sed -e 's~^        ~~' <<__________EOHD
+          
+          Unfortunately \$log is not a logfile.  Not sure if a
+          logfile exists for $ourname.  One convention is to put a
+          log below:
+            $_29lg/lj/$ourname/
+
+__________EOHD
+
+        fi
+}
+
+source $_29lib/mailg_.shinc
+
+exit()
+{ 
+# ******************************************************************** 
+# Synopsis: Overload the builtin "exit" (to support the EXIT trap and
+# _handle_EXIT_sig function). "exit" resolves to builtin "exit 0".
+# ******************************************************************** 
+  # intentionally/explicitly exiting script
+
+  local _retval_4explicit_exit=${1:-0}
+
+  trap : EXIT
+    # disable our EXIT trap, ignore sig EXIT
+
+  _our_cleanup || true
+
+  builtin exit $_retval_4explicit_exit
+    # end of control flow here; ie script exits
+}
+
+_our_cleanup()
+{
+  # -------------------------------------------------------------------- 
+  # Synopsis: Cleans up '_we_are_running' flag file, other temp files,
+  # calls _cleanup function if you defined it.
+  # -------------------------------------------------------------------- 
+  rm -f "$_we_are_running"
+
+  # ==================================================
+  # Support way to keep temp files for troubleshooting
+  # ==================================================
+
+  if ! test -n "${_save_tempfiles:-}"
+  then
+    # ========================================================
+    # Delete the "/tmp/${ourname}.${jobid}.*" files,
+    # but not    "/tmp/${ourname}.${jobid}_*" files.
+    # ( glob sees "." as a literal "." NOT a meta char )
+    # ========================================================
+
+    builtin test -n "$ourname" && rm -f /tmp/${ourname}.${jobid}.*   
+      # the "." in .* above is a seen as a literal by the shell
+      # maintenance issue/mk_tmpf and _mkgeneric_tmpfiles chgs
+      # must be coordinated w/$FUNCNAME
+  else
+    : saving all our temp files
+  fi
+
+  # -------------------------------------------------------------------- 
+  # Allow the parent script to define an optional cleanup routine.
+  # -------------------------------------------------------------------- 
+  if type _cleanup &>/dev/null; then
+     _cleanup || :
+  fi
+}
+
+_handle_EXIT_sig()
+{
+  local last_code=$?          # careful! - keep as 1st line to function 
+  # -------------------------------------------------------------------- 
+  # Synopsis: Script did *not* call our overloaded 'exit' function as it
+  # should have done had all went OK, and script had ended as we
+  # recommend, w/an 'exit' statement.
+  # -------------------------------------------------------------------- 
+
+  # TBD: add in echo of last command
+
+  local trap_instance=${1:-}
+  local unexpected_exit_code
+
+
+  errlog -bv - <<_eohd
+$FUNCNAME: EXIT trap running ${trap_instance+"trap instance: [$trap_instance]"}
+
+script did not invoke exit, script's exit may have been caused by one of:
+  - violation of shell setting: nounset (set -u)
+  - EOF reached w/o an explicit exit statement
+  - bash syntax error
+  - a deadly (nontrapped) signal (other than SIGKILL) ?
+_eohd
+
+  #--
+  if test "${_email_on_unexpected_exit:-}" = yes; then
+
+    : ${_bpl_emailnotify:=$USERNAME}
+    echo >&2
+    errlog "$FUNCNAME: e-mailing ${_bpl_emailnotify} Re: nonsig_OR_eof__exit"
+    mailg_ -s"$ourname: nonsig_OR_eof__exit" \
+       -t${_bpl_emailnotify} < $_errlog || :
+
+  fi
+
+  _our_cleanup || true
+
+  # ********************************************************************
+  # end of EXIT trap code, so script exits here
+  # ********************************************************************
+
+  if [[ $last_code = 0 ]];then
+    unexpected_exit_code=4
+    errlog "$FUNCNAME: exiting w/arbitrary code [$unexpected_exit_code]"
+  else
+    unexpected_exit_code=$last_code
+  fi
+
+  builtin exit $unexpected_exit_code
+}
+
+_set_fatal_traps()
+{
+  # **************************************************
+  # Synopsis: trap signals meant to end script
+  #   see also _handle_fatal_sig
+  # **************************************************
+  local trap_instance=${1:-}
+
+  # SIGINT  is usually keyboarded as "^C"
+  # SIGQUIT is usually keyboarded as "^\" (exit w/core dump)
+  # SIGTERM == "software termination signal"; default signal send by "kill"
+
+  # SIGKILL == "kill (cannot be caught, blocked, or ignored)", script
+  #   will die immediately w/o sending itself the "EXIT" pseudo signal
+
+  local fatal_sigs="INT TERM HUP QUIT"
+    # man 7 signal
+
+  # ==================================================
+  # set traps on $fatal_sigs
+  # ==================================================
+
+  local sig
+  for sig in $fatal_sigs
+    do trap "_handle_fatal_sig $sig ${trap_instance+"$trap_instance"}"    $sig
+  done
+}
+
+# **************************************************
+# fatal signal handler
+# **************************************************
+_handle_fatal_sig()
+{
+  # -------------------------------------------------------------------- 
+  # Synopsis: a TERMINAL trap on signal $1 has fired - see '_set_fatal_traps'
+  # -------------------------------------------------------------------- 
+
+  local sig=${1:-}
+  local trap_instance=${2:-}
+
+  trap : "$sig"
+    # ignore $sig
+
+  trap - EXIT  ERR
+    # reset handlers to default
+
+  errlog -sv \
+    $FUNCNAME: trapped sig: $sig${trap_instance+", trap instance:[$trap_instance]"}
+
+  errlog -q "  Waiting for children (if any). "
+  errlog -q "  If this hangs, kill them manually. (try:  pgrep -l -P $$ ## )"
+  wait
+  errlog -qb "  $(set -e;date) wait returned: [$?]"
+
+  _pre_death_errlog || :
+    # takes time, checks df
+
+  #--
+  if test "${_email_if_dying_on_trapped_sig:-}" = yes; then
+
+    : ${_bpl_emailnotify:=$USERNAME}
+    errlog "$FUNCNAME: e-mailing ${_bpl_emailnotify} Re: exiting due to signal [$sig]"
+    mailg_ -s"$ourname: exiting due to signal [$sig]" \
+       -t${_bpl_emailnotify} < $_bpl_errlog || :
+
+  fi
+
+  _our_cleanup || true
+
+  errlog -bvs "  sending signal $sig to self ${trap_instance+", trap inst:[$trap_instance]"}"
+  trap - "$sig"
+    # reset trap for "$sig" to default
+  command kill -s $sig $$
+  #### end of control flow, script should exit after the kill above
+    # In reality, kill -s quit, may post a sig ERR, with $? == 131, so 'set -e' should stay,
+    # so that ERR handler get's us out of script.
+
+    # see 'Proper handling of SIGINT/SIGQUIT': 
+    # http://www.cons.org/cracauer/sigint.html  (Aug 2007)
+
+    # usually (except, in cygwin for SIGQUIT) above results in our own death
+    #   w/SIGQUIT $FUNCNAME ends and the calling script resumes - TBD reset traps/adjust!?
+
+    # My tests (perhaps wrongly) convinced me that [kill -$sig 0] was preferable
+    # over [kill -$sig $$].  After running for several weeks with [kill -$sig 0],
+    # found a case that suggests [[kill -$sig $$] is best:
+
+    # test case:
+      # place this 1 line: 'while date;do sleep 6m;echo done' into one of
+      # our boiler plate bash scripts that source $ourname
+      #
+      # run it using wrapper $_c/jobmon, then 'kill PID' where PID is for the
+      # bash script above.  When [kill -$sig 0] was in $ourname, apparently
+      # the whole process group was killed, including $_c/jobmon; so jobmon
+      # dies w/o properly logging or cleaning up.
+
+}
+
+# **************************************************
+# Display script parameters, env vars, startup values..
+# **************************************************
+_snapshot_self()
+{
+  # -------------------------------------------------------------------- 
+  # Synopsis: used to write to basic info about this script to file $_we_are_running
+  # -------------------------------------------------------------------- 
+
+  local _hostshort=$(set -e;_hostname_short)
+  local arg count
+
+  sed -e 's~^  ~~' <<__EOHdoc
+
+  ### _snapshot_self ###
+
+  invoked as: $Ourname 
+__EOHdoc
+
+  if test ${#our_args[*]} -gt 0
+  then
+    for arg in "${our_args[@]}"
+    do
+      let count++ || :
+      echo "  arg $count: $arg"
+    done
+  else
+    echo "  [ no args ]"
+  fi
+
+  sed -e 's~^  ~~' <<__EOHdoc
+  start dir: $_start_dir
+  started: $_start_time
+  invoked by ${USERNAME:-$USER} on $_hostshort 
+  jobid: $jobid 
+    # {TSID}.{bash PID}
+  tty: $(tty)     REMOTEADDRESS: ${REMOTEADDRESS:-}
+  PATH:
+__EOHdoc
+
+  echo "${PATH//:/$'\n'}"|sed -e 's~^~    ~'
+  echo
+
+  case $OSTYPE in
+    cygwin-DISABLED)
+      mounts_list
+    ;;
+  esac
+
+  case ${1:-} in 
+    -V);; # non verbose
+    *)
+      ( 
+      set -x 
+      set
+      ) 2>&1
+    ;;
+  esac
+
+  echo "^^^ #### end-of $FUNCNAME output for $ourname started: $_start_time"
+  echo
+}
+
+source $_29lib/_hostname_short.shinc
+
+# ==================================================================== 
+# functions not used by $ourname, but available to sourcing script
+# ==================================================================== 
+
+_varshow()
+{
+  # -------------------------------------------------------------------- 
+  # Synopsis: bash function to show variable name/value, with value
+  #   bounded by delimiters, meant for debugging scripts args like
+  #   '$foo' or 'foo' are treated same.
+  #   handy when debugging; easy to display multiple vars in "one go"
+  # -------------------------------------------------------------------- 
+  local var
+  test $# = 0 && return 1
+  echo $FUNCNAME $*
+  for var
+  do
+   var=${var##$}
+     # strip '$' off
+   echo \$${var}-\>\["${!var}"\]\<-\$$var
+   #echo \["${!var}"\]
+   echo
+  done |sed -e 's~^~  ~'
+}
+
+source $_29lib/_SDsafe.shinc
+  # needed for _chmod
+source $_29r/package/$_29rev/jobs/shar/lib/mk_logs.shinc
+
+_mktmpfiles()
+{
+# -------------------------------------------------------------------- 
+# Synopsis: create empty tempfiles for later use
+# -------------------------------------------------------------------- 
+
+# Ex
+#   $FUNCNAME 4
+#     # creates 4 empty temp files, w/names $tmpf0 .. $tmpf3
+
+# maintenance: coordinate chgs w/'_our_cleanup'
+# external dependencies: env vars: $ourname, $jobid; function '_our_cleanup'
+
+local count=${1:-3}
+local i 
+
+let count+=0
+if test $count = 0
+then
+  echo "$FUNCNAME:ERROR: expecting single INTEGER as only argument" >&2
+  return 1
+fi
+
+for (( i=0; $i < $count ;i += 1))
+do 
+  eval tmpf$i=$(set -e;mktemp /tmp/${ourname}.${jobid}.$i.XXXXXXX)
+  eval chmod a+r "\$tmpf$i"
+    # prefer world readable, also helps cleanup issues for cygwin
+done
+
+}
+
+_mktmpf()
+{
+# -------------------------------------------------------------------- 
+# Synopsis: Temp file w/sensible name.
+# filename in "tmpf_$id" (Global env var)
+# -------------------------------------------------------------------- 
+
+# maintenance: coordinate chgs here w/'_our_cleanup'
+# external dependencies: $ourname, $jobid, tied into function '_our_cleanup'
+
+local id=${1:-}
+
+id=${id#*=}
+if ! test -n "$id"
+then
+  echo "$FUNCNAME:ERROR: expecting [--id=STRING_ID_HERE]" >&2
+  return 1
+fi
+
+eval tmpf_$id=$(set -e;mktemp /tmp/${ourname}.${jobid}.$id.XXXXXXX)
+eval chmod a+r "\$tmpf_$id"
+  # prefer world readable, also helps cleanup issues for cygwin
+  # TBD/risk: if the $id string was malicious it may take advantage of eval
+
+eval echo \""\$tmpf_$id"\"
+}
+
+source $_29lib/_pipestatusok.shinc
+
+source $_29lib/help_from_header.shinc
+
+# mounts_list is deprecated, will probably go away
+mounts_list() 
+{
+  # -------------------------------------------------------------------- 
+  # Synopsis: (deprecated) show mounts.  Was valuable for cygwin.
+  # -------------------------------------------------------------------- 
+  echo 'vvvvvvvvvvvvvvvvvvvvv- mounts -vvvvvvvvvvvvvvvvvvvvv'
+  local BASH_BIN_or_NULL=${BASH_BIN:+$BASH_BIN/} 
+  local out mountstat
+
+  if out=$(${BASH_BIN_or_NULL}mount  2>&1) ; 
+  then 
+   echo "$out"
+  else
+   mountstat=$?
+   echo "$out" |tee -a $_errlog 
+   errlog "$FUNCNAME: ${BASH_BIN_or_NULL}mount   (for showing current mounts)"
+   errlog '  ' failed w/code "'"$mountstat"'"
+   errlog '  ' previous incidents never explained
+   _email_if_errlog_exists=yes
+  fi
+}
+
+# **************************************************
+# Main procedure (for this sourced bash file)
+# **************************************************
+#_main()
+{
+   # ==================================================
+   # save basic info in a few global vars
+   # ==================================================
+     our_args=("$@") 
+       # careful, if $# is 0, then "${our_args[@]}" is undefined
+   
+     _setglobalvars 
+
+   # ==================================================
+   # set signal traps
+   # ==================================================
+     our_trap_inst="bash_common.shinc"
+       # 'who set the traps'
+     trap "_SIGERR_handler $our_trap_inst"   ERR
+     trap "_handle_EXIT_sig $our_trap_inst" EXIT
+     _set_fatal_traps $our_trap_inst
+       # acts on:          INT TERM HUP QUIT ABRT
+     unset our_trap_inst
+
+    _snapshot_self > $_we_are_running
+      # $_we_are_running exists until script exits
+
+}
+
+### End of File ###

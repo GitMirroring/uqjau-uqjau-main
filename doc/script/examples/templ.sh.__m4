@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+set -ue
+
+_SH_MIN_SYNOPSIS
+
+_SH_MIN_HELP_CLI_SW
+
+_SH_MIN_RCS_HEADER
+
+# ====================================================================
+# Copyright (c) 20XX [<{_Tom_Rodman_email}>]
+#
+# --------------------------------------------------------------------
+
+# == Software License ==
+# This file is part of uqjau.
+#
+# uqjau is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# uqjau is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with uqjau.  If not, see <http://www.gnu.org/licenses/>.
+# --------------------------------------------------------------------
+
+[<{_29R_DIRDEF}>]
+
+#--
+
+[<{_29R_BASHCOMN}>]
+
+_SH_MIN_GETOPTS
+
+_29R_BASHCOMN_SET_EMAIL_FLAGS
+
+_29R_BASHCOMN_LOGFILE_SETUP
+
+_29R_READ_RC
+
+# ####################################################################
+# Main procedure.
+#   script start
+# ####################################################################
+
+# main
+{
+
+# ==================================================
+# main done.
+# ==================================================
+: dropping through to main end #set -x makes this echo
+exit 0
+
+#main end
+}
+
+# Processing should never reach this line.
+die "EOF scripting error, script should end w/an exit statement"
+
+### End of File ###

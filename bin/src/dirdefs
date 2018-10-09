@@ -1,0 +1,112 @@
+#!/usr/bin/env sh
+set -eu
+
+# -------------------------------------------------------------------{
+# Synopsis: Initialize env vars for _29r tree w/in scripts.  Only
+#   works if $_C ( _29r commands dir ) is in PATH, do not over use
+#   this script, as a rule scripts should not depend on PATH, first
+#   use of this was for a script outside of _29r tree, in $HOME.
+# --------------------------------------------------------------------
+#  year created: 2009
+# years updated: 2010
+# --------------------------------------------------------------------
+# Usage: eval "$(ourname)"
+#
+# Test case/demo:
+#   env -i PATH="$PATH" bash -c 'eval "$(_29r_dirdefs)";set' 2>&1|less
+# --------------------------------------------------------------------
+
+# ====================================================================
+# RCS INFORMATION (do not touch fields bounded by $)
+# --------------------------------------------------------------------
+#     $Date: 2010/10/24 01:16:43 $   (GMT)
+# $Revision: 1.8 $
+#   $Author: rodmant $ (aka last changed by)
+#   $Locker: rodmant $
+#   $Source: /usr/local/7Rq/package/cur/main/bin/RCS/_29r_dirdefs,v $
+#      $Log: _29r_dirdefs,v $
+#      Revision 1.8  2010/10/24 01:16:43  rodmant
+#      *** empty log message ***
+#
+#      Revision 1.6  2010/09/25 12:55:09  rodmant
+#      *** empty log message ***
+#
+#      Revision 1.5  2010/09/25 12:54:09  rodmant
+#      *** empty log message ***
+#
+#      Revision 1.4  2010/08/20 00:31:26  rodmant
+#      *** empty log message ***
+#
+#      Revision 1.3  2010/02/13 22:13:04  rodmant
+#      *** empty log message ***
+#
+#      Revision 1.2  2010/01/30 20:42:19  rodmant
+#      *** empty log message ***
+#
+#      Revision 1.1  2010/01/30 20:38:53  rodmant
+#      Initial revision
+#
+#      Revision 1.1  2010/01/16 17:19:17  rodmant
+#      Initial revision
+#
+#      Revision 1.1  2009/07/18 23:55:48  rodmant
+#      Initial revision
+#
+# --------------------------------------------------------------------
+
+# hint for updating license text:
+#   _MK <<<_29R_GROUP_LICENSE 
+
+# ====================================================================
+# Copyright (c) 2009,2010 Tom Rodman <Rodman.T.S@gmail.com>
+#
+# This file is part of uqjau.
+#
+# uqjau is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# uqjau is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with uqjau.  If not, see <http://www.gnu.org/licenses/>.
+# -------------------------------------------------------------------}
+
+# test case, in as shipped root shell env:
+# 
+#   -bash-2.05b# (eval "$(/usr/local/7Rq/commands/cur/_29r_dirdefs)"; set|egrep '^(_29|PATH)' ) ##
+#   PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin:/usr/bin/X11:/usr/X11R6/bin:/root/bin:/usr/local/7Rq/commands/cur
+#   _29c=/usr/local/7Rq/scommands/cur
+#   _29eloc=/etc/local
+#   _29lg=/var/local/team/mke/log
+#   _29lib=/usr/local/7Rq/lib/cur
+#   _29r=/usr/local/7Rq
+#   _29rev=cur
+#   _29team=/etc/local/team/mke
+
+# *****************************************************************
+# define env var dir-defs for our "$_29r tree" tools
+# *****************************************************************
+cd ${0%/*}/../../
+  # cd 2 dirs up from ( ${0%/*} == `dirname $0` )
+  # if $0 has no "/"; 'source' below fails/we abort, that's OK (we do not support . in path)
+_29r=$PWD
+cd "$OLDPWD"
+
+cd ${0%/*}
+   # dirname of $0
+_29rev=${PWD##*/}
+   # Basename of dir below 'commands', 'scommands' or 'lib'; it contains the soft link
+   # to this script.
+cd "$OLDPWD"
+
+echo _29rev=\"$_29rev\"
+echo _29r=\"$_29r\"
+cat $_29r/package/$_29rev/main/etc/dirdefs
+  # Our STDOUT will should be eval'd;
+  # not security risk if $0 is in _29r commands dir.
+  # dirdefs appends $_29rev suffix to some defs.

@@ -1,0 +1,113 @@
+#!/usr/bin/env bash
+set -ue
+
+# --------------------------------------------------------------------
+# Synopsis: multiline synopsis would go here
+# --------------------------------------------------------------------
+# Usage:
+# --------------------------------------------------------------------
+# Options:
+# Examples:
+# Files:
+#   external tools invoked, config files
+# Environment:
+#   external env var dependencies
+# Description:
+# Logs:
+# Error codes:
+# Globals:
+# Inputs: 
+# Outputs: 
+# --------------------------------------------------------------------
+
+# ====================================================================
+# RCS INFORMATION (do not touch fields bounded by $)
+# --------------------------------------------------------------------
+#     $Date: 2012/02/04 14:19:13 $   (GMT)
+# $Revision: 1.29 $
+#   $Author: rodmant $ (aka last changed by)
+#   $Locker: rodmant $
+#   $Source: /usr/local/7Rq/package/cur/main-2010.11.26/lib/sh/RCS/_29r_sh.m4.sed-src,v $
+#      $Log: _29r_sh.m4.sed-src,v $
+#      Revision 1.29  2012/02/04 14:19:13  rodmant
+#      *** empty log message ***
+#
+#      Revision 1.28  2011/05/22 11:40:52  rodmant
+#      *** empty log message ***
+#
+#      Revision 1.27  2011/05/21 13:05:38  rodmant
+#      *** empty log message ***
+#
+#      Revision 1.26  2011/05/21 12:18:04  rodmant
+#      *** empty log message ***
+#
+#      Revision 1.17  2010/10/23 23:44:15  rodmant
+#      *** empty log message ***
+#
+#      Revision 1.16  2010/10/23 12:46:34  rodmant
+#      *** empty log message ***
+#
+# --------------------------------------------------------------------
+
+# ====================================================================
+# Copyright (c) 20XX Tom Rodman <Rodman.T.S@gmail.com>
+# --------------------------------------------------------------------
+
+# == Software License ==
+# This file is part of uqjau.
+#
+# uqjau is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# uqjau is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with uqjau.  If not, see <http://www.gnu.org/licenses/>.
+# ---
+
+
+# *****************************************************************
+# define env var dir-defs for our "uqjau tools"
+# *****************************************************************
+cd ${0%/*}/../../
+# $(dirname $0)
+  # cd 2 dirs up from ( ${0%/*} == $(dirname $0) )
+  # if  $0 has no "/"; 'source' below fails/we abort, that's OK (we do not support . in path)
+_29r=$PWD
+cd "$OLDPWD"
+
+cd ${0%/*}
+   # dirname of $0
+_29rev=${PWD##*/}
+   # Basename of dir below 'commands', 'scommands' or 'lib'; it contains the soft link
+   # to this script.
+cd "$OLDPWD"
+
+if ! test -f $_29r/package/$_29rev/main/etc/dirdefs; then
+  # create default dirdefs 
+  source $_29r/package/$_29rev/main/slib/seed_dirdefs.shinc
+else
+  source $_29r/package/$_29rev/main/etc/dirdefs
+    # not security risk if $0 is in correct commands dir
+    # dirdefs appends $_29rev suffix to some defs
+fi
+
+#--
+
+# TBD/ are both needed?
+
+set -x
+find $(cd $_29c;pwd -P) $(cd $_29C;pwd -P) -maxdepth 1 -type l|
+  perl -ne 'm{(.*/)(.*)} && do {chomp $_;print "$_ $2\n"; } '|
+  sort -b -k2|uniq -f 1 -c |perl -ne 'print unless(m{^\s*1\s});'
+
+:
+
+find $_29pkg -type d -regex '.*/\(bin2?\|lib\)' |
+xargs sh -c 'find "$@" -maxdepth 1 -type f' leftscript |
+egrep -v '/@hold/|/makefile$|\.sw[op]'|$_29c/basename_dups_filter

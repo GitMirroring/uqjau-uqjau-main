@@ -1,0 +1,14 @@
+# define _29r dir macros
+TMPF:=$(shell tmpf=$$(mktemp /tmp/ddefs.XXXXXXXXX);_29r_dirdefs-make > $$tmpf;echo $$tmpf)
+$(foreach L,$(shell set -- $$(wc -l $(TMPF)); seq $$1),$(eval $(shell sed -ne $(L)p $(TMPF))))
+$(shell rm -f $(TMPF))
+
+
+SCRIPTS_OVERVIEW : ~/doc/career/tex/misc_dph_macros._m4inc
+	 $(_29c)/_m42   ~/doc/career/tex/misc_dph_macros._m4inc <<<_uqjau_SCRIPTS_OVERVIEW > $@
+
+~/doc/career/tex/misc_dph_macros._m4inc : ~/plan/dph
+	cd ~/doc/career/tex/; $(MAKE) $(notdir $@)
+
+
+

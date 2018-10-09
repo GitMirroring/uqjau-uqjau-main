@@ -1,0 +1,65 @@
+#!/bin/false -meant2bsourced
+
+# --------------------------------------------------------------------
+# Synopsis: 
+# --------------------------------------------------------------------
+# Usage:
+# --------------------------------------------------------------------
+# Options:
+# Examples:
+# Files:
+#   external tools invoked, config files
+# Environment:
+#   external env var dependencies
+# Description:
+# Logs:
+# Error codes:
+# Globals:
+# Inputs:
+# Outputs:
+# --------------------------------------------------------------------
+
+# ====================================================================
+# Copyright (c) 2013 Tom Rodman <Rodman.T.S@gmail.com>
+# --------------------------------------------------------------------
+
+# == Software License ==
+# This file is part of uqjau.
+#
+# uqjau is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# uqjau is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with uqjau.  If not, see <http://www.gnu.org/licenses/>.
+# ---
+
+ls_29r_symblinks()
+{
+  : _func_ok2unset_ Source is in a _29r ".shinc" lib file, so usable for interactive shell or script.
+  : -------------------------------------------------------------------- 
+  : Synopsis: list symbolic link pathnames to _29r tools
+  : -------------------------------------------------------------------- 
+  local dirs="${_29c:-${_c:-}} ${_29C:-${_C:-}} ${_29lib:-${_lib:-}}"
+  local d
+  dirs=$(for d in $dirs;do cd $d; pwd -P;done)
+
+  (
+  source ${_29lib:-${_lib}}/fileutils-misc.shinc
+    # to get _pathname_sort_by_basename
+  find $dirs -mindepth 1 -maxdepth 1 -type l |
+  _pathname_sort_by_basename
+  )
+}
+
+l_29r()
+{
+  : _func_ok2unset_ Source is in a _29r ".shinc" lib file, so usable for interactive shell or script.
+  ls_29r_symblinks "$@"
+}

@@ -1,0 +1,44 @@
+SHELL := /bin/bash
+# FYI: suggested alias in bash:
+#   _mk is aliased to `make -rf $_lib/makefile_29r'
+
+      # `-r'
+      # `--no-builtin-rules'
+      #      Eliminate use of the built-in implicit rules (*note Using Implicit
+      #      Rules: Implicit Rules.).  You can still define your own by writing
+      #      pattern rules (*note Defining and Redefining Pattern Rules:
+      #      Pattern Rules.).  The `-r' option also clears out the default list
+      #      of suffixes for suffix rules (*note Old-Fashioned Suffix Rules:
+      #      Suffix Rules.).  But you can still define your own suffixes with a
+      #      rule for `.SUFFIXES', and then define your own suffix rules.  Note
+      #      that only _rules_ are affected by the `-r' option; default
+      #      variables remain in effect (*note Variables Used by Implicit
+      #      Rules: Implicit Variables.); see the `-R' option below.
+
+# define _29r dir macros
+TMPF:=$(shell tmpf=$$(mktemp /tmp/ddefs.XXXXXXXXX);_29r_dirdefs-make > $$tmpf;echo $$tmpf)
+$(foreach L,$(shell set -- $$(wc -l $(TMPF)); seq $$1),$(eval $(shell sed -ne $(L)p $(TMPF))))
+$(shell rm -f $(TMPF))
+
+.PHONY : all default_target
+default_target: all
+
+# Order of includes in makefiles does matter.
+include $(_29lib)/makefile_29r_suffix_rules.inc
+
+#todo       := $(shell find . -maxdepth 1 -type f -name "*.$(_m4ext)"  |sed -e 's/\.$(_m4ext)$$//')
+todo_m4x   := $(shell find . -maxdepth 1 -type f -name "*.$(_m4xext)" |sed -e 's/\.$(_m4xext)$$//')
+todo_M42   := $(shell find . -maxdepth 1 -type f -name "*.$(_M42ext)" |sed -e 's/\.$(_M42ext)$$//')
+todo_anno  := $(shell find . -maxdepth 1 -type f -name "*.$(anno_ext)"|sed -e 's/\.$(anno_ext)$$//')
+todo__test := $(shell find . -maxdepth 1 -type f -name "*.$(_testext)"|sed -e 's/\.$(_testext)$$/._m4/')
+
+# TBD convert above to be consistent w/next lines:
+todo :=       $(shell shopt -s nullglob;for f in *.$(_m4ext);  do echo $${f%.$(_m4ext)};done)
+todo__adoc := $(shell shopt -s nullglob;for f in *.$(_adocext);do echo $${f%.$(_adocext)}.html;done)
+
+
+all: $(todo) $(todo_m4x) $(todo_anno) $(todo_M42) $(todo__adoc)
+
+# prevent re-make of makefile itself:
+makefile_29r : ;
+RCS/makefile_29r : ;

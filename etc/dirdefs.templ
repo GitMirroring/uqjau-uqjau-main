@@ -1,0 +1,83 @@
+# #################################################################### 
+# users: SKIP to "make changes below"
+# #################################################################### 
+
+(set +u;: login_seq-starting: ${BASH_SOURCE[0]})
+
+if [[ ! -n $_29r ]];then
+  # Most likely *not* a script sourcing us, more likely an interactive shell's
+  # ~/.bash_profile sourced us.
+  echo "ERROR: _29r empty or undefined. _r: \[$_r]" >&2
+    # "$_r" should only be defined in an interactive shell
+  (set -x; sleep 3)
+  return 1
+fi
+
+# This file is sourced or eval'd.
+#
+# Scripts should use these dir-pathname-shell vars (dirdefs).  Interactive shells will
+# derive (more humanely named) dirdefs from this file.
+
+  # To force current interactive shell to pickup changes in this file, run:
+  # _31_interactive_startup=1 source $_r/package/cur/main/etc/dirdefs
+
+  # Believe I picked the "funny"/arbitrary '_29' prefix to avoid
+  # collision w/any other sensible global env name; positions us to chg it's
+  # name globally w/lower risk.
+
+# #################################################################### 
+# Users, make changes below; define your (dirdef) pathname config
+# changes in this block:
+# -- 3 env vars to define --
+#
+# # IMP step after done w/chgs to this file:
+# #   when done with changes, start fresh login session and run:
+#       cd $_m/etc;make dirdefs.perl
+# #################################################################### 
+
+  # CAREFUL: e.g.: In pathnames: ~johnd is preferred over $HOME or ~;
+  # for multi user support.
+
+  _29eloc="pls define env var _29eloc in [$_]"
+  # _29eloc=/etc/local 
+  # _29eloc=~johnd/_ut/etc/local
+    # Local, host-specific script rc files (startup/config files).
+    # If you can write there, a sensible spot is _29eloc to
+    # /etc/local; otherwise you might set _29eloc dir below $HOME.
+    #
+    # Settings in _29eloc config files should limit their scope
+    # to the local host; so the file belongs on a non remote/non
+    # shared drive.
+
+  _29team="pls define env var _29team in $_"
+  # _29team=$_29eloc/team/mke  
+  # _29team=/etc/local/team/mke
+    # in above example:
+    #   lrwxrwxrwx 1 19 Nov  5  2011 /etc/local/team -> /usr/local/etc/team/
+    #     # where /usr/local is NFS exported, so multiple hosts see $_29team/
+  # _29team=~johnd/_ut/etc/local/team/mke 
+    # Defining/hardcoding your work team-NAME here.  Might be a
+    # shared/network drive, so multiple hosts share common settings.
+    # Ex: $_29team/bash/ for team shared shell aliases, functions, env vars,
+    # and team script rc files.
+
+  _29lg="pls define env var _29lg in $_"
+  # _29lg=/var/local/team/${_29team##*/}/log
+  # _29lg=~johnd/_ut/var/local/team/${_29team##*/}/log
+    # Declaring/hardcoding log area here.
+    # Probably *not* a site wide network-shared drive (=> create this dir on each host).
+    #
+    # Some scripts will fail unless this is set.
+    # Interactive env var _T [par dir of _29lg] derives from _29lg, as does _lg.)
+
+  : ${_29rev:=cur}
+  # _29rev is for "future use" or may be eliminated, so may leave as is.
+
+#-- end of user edits
+
+source ${_29r}/package/${_29rev:-OOPs}/main/etc/_dirdefs.static
+  # _dirdefs.static not intended to be edited by users.
+  # For an interactive shell it sets: _t, _eloc, and _T.
+  # less $_m/etc/_dirdefs.static
+
+: login_seq-EOF: \[$_]

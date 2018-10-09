@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+
+# -------------------------------------------------------------------
+# Synopsis: source $_29r/package/$_29rev/main/etc/dirdefs,
+#   then echo out "m4_" macro definitions for $_29rev, $_29r, $_29c.
+# -------------------------------------------------------------------
+#   May be used for example with 'm4 -P $_lib/_chg_quote0.m4' ..
+#   That is, your m4 code must have already run:
+#   [<{m4_changequote(`[<{', `}>]')}>].
+
+set -eu
+
+# ====================================================================
+# Copyright (c) 2010 Tom Rodman <Rodman.T.S@gmail.com>
+# --------------------------------------------------------------------
+
+# == Software License ==
+# This file is part of uqjau.
+#
+# uqjau is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# uqjau is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with uqjau.  If not, see <http://www.gnu.org/licenses/>.
+# ---
+
+# ====================================================================
+# RCS INFORMATION (do not touch fields bounded by $)
+# --------------------------------------------------------------------
+#     $Date: 2012/01/22 12:15:39 $   (GMT)
+# $Revision: 1.7 $
+#   $Author: rodmant $ (aka last changed by)
+#   $Locker: rodmant $
+#   $Source: /usr/local/7Rq/package/cur/main-2010.11.26/bin/src/RCS/m4defs._m4,v $
+#      $Log: m4defs._m4,v $
+#      Revision 1.7  2012/01/22 12:15:39  rodmant
+#      *** empty log message ***
+#
+# -------------------------------------------------------------------- 
+
+_29R_DIRDEF
+
+#--
+
+echo '[<{m4_define(m4_29rev,[<{'"$_29rev"'}>])}>]'
+echo '[<{m4_define(m4_29r,[<{'"$_29r"'}>])}>]'
+echo '[<{m4_define(m4_29c,[<{'"$_29c"'}>])}>]'
+echo '[<{m4_divert(0)m4_dnl}>]'

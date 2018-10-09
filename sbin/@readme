@@ -1,0 +1,4 @@
+-- sbin dir --
+
+  * not intended to be symbolic linked to from commands, scommands or related dirs
+  

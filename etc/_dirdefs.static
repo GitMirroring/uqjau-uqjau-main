@@ -1,0 +1,62 @@
+## this file is sourced
+## these settings probably will not change
+
+  # Believe I picked the "funny"/arbitrary '_29' prefix in an attempt to never
+  # collide w/any other sensible global env name; positions us to chg it's
+  # name later globally w/lower risk.
+
+: ${_29rev:=cur}
+
+   _29c=$_29r/scommands/${_29rev:-OOPs}
+   _29C=$_29r/commands/${_29rev:-OOPs}
+  _29pc=$_29r/pcommands/${_29rev:-OOPs}
+ _29lib=$_29r/lib/${_29rev:-OOPs}
+_29libp=$_29r/libp/${_29rev:-OOPs}
+ _29pkg=$_29r/package/${_29rev:-OOPs}
+
+## FYI: package dir, not worth an env var
+   # $_29r/package/${_29rev:-OOPs}
+
+case ${_31_interactive_startup:-} in
+  1)
+    # normal interactive shell startup
+
+    export _t=$_29team
+      # stopped exporting _t on Sat 09 Apr 2011 
+
+    _eloc=$_29eloc
+    _T=${_29lg%%/log}
+
+    unset _29team _29rev _29eloc _31_interactive_startup _29lg _29r
+      # _29c, _29C _29pc _29libp and  _29lib should be unset in 
+      # $_t/bash/svars/dirdefs4interactiveshell.sheval
+    : all done
+  ;;
+  *)
+    # Non interactive shell, ie a script. Support invoking scripts
+    # in an env where commands dir not in PATH; then append
+    # commands dir to PATH.
+
+    if ! type simple_command_basename &>/dev/null
+    then
+      # simple_command_basename not in PATH so append commands dir
+      export PATH=$PATH:$_29r/commands/${_29rev:-OOPs}
+    fi
+
+    # alternative way
+      # pathmunge () {
+      #   # pathmunge as seen in GNU/Linux /etc/profile (for ex: setup-2.7.4-4.fc10.noarch )
+      #   if ! echo $PATH | /bin/egrep -q "(^|:)$1($|:)" ; then
+      #      if [ "$2" = "after" ] ; then
+      #         PATH=$PATH:$1
+      #      else
+      #         PATH=$1:$PATH
+      #      fi
+      #   fi
+      # }
+      #
+      # pathmunge $_29r/commands/${_29rev:-OOPs} after
+      #   # adds to PATH only if required
+      # unset pathmunge
+  ;;
+esac

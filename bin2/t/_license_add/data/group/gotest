@@ -1,0 +1,5 @@
+#!/bin/bash
+eval "$(_29r_dirdefs)"
+
+command cp -f $(find . -maxdepth 1 -type f ) test/; for f in test/*;do (set -x;$_29c/_license_add $f ||: ;:);done
+

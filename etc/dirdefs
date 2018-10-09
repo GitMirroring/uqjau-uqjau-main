@@ -1,0 +1,84 @@
+# users: skip to "make changes below"
+
+#false;date;return 2
+#  If uncomment above, 'date' output not seen, so errexit still set.
+
+if [[ ! -n $_29r ]];then
+  # Most likely *not* a script sourcing us, more likely an interactive shell's
+  # ~/.bash_profile sourced us.
+  echo "ERROR: _29r undefined. _r: \[$_r]" >&2
+  (set -x; sleep 3)
+  return 1
+fi
+
+# This file is sourced or eval'd.
+#
+# Scripts should use these dir-pathname-shell vars (dirdefs).  Interactive shells will
+# derive (more humanely named) dirdefs from this file.
+
+  # To force a current interactive shell to pickup changes in this file, run:
+  # _31_interactive_startup=1 source $_r/package/cur/main/etc/dirdefs
+
+  # Believe I picked the "funny"/arbitrary '_29' prefix to avoid
+  # collision w/any other sensible global env name; positions us to chg it's
+  # name globally w/lower risk.
+
+# #################################################################### 
+# Users, make changes below; define your (dirdef) pathname config
+# changes in this block:
+# #################################################################### 
+
+  : ${_29rev:=cur}
+  # : ${_29rev:=YOUR_CHOICE_HERE}
+  # _29rev is for "future use" or may be eliminated, so may leave as is.
+
+  _29eloc=/etc/local 
+  # _29eloc="pls define env var _29eloc in [$_]"
+  # _29eloc=/etc/local 
+  # _29eloc=$_r/etc/local 
+  # _29eloc=YOUR_CHOICE_HERE
+    # Local, host specific script rc files.  If you can write
+    # there, set _29eloc to /etc/local.  _29eloc is for shared
+    # script rc files (startup/config files).  You may not have
+    # root access, so, for ex this dir could be under $HOME.
+    # Settings in _29eloc config files should limit their scope
+    # to the local host; so the file belongs on a non remote/non
+    # shared drive.
+
+  _29team=/etc/local/team/mke  
+  # _29team="pls define env var _29team in $_"
+  # _29team=YOUR_CHOICE_HERE
+  # _29team=/etc/local/team/mke  # for ex
+    # Defining/hardcoding your work team-NAME here.  May be a
+    # shared/network drive, so multiple hosts share common settings.
+    # Ex: $_29team/bash/ for team shared shell aliases, functions, env vars,
+    # and team script rc files.
+
+  _29lg=/var/local/team/${_29team##*/}/log
+  # _29lg="$_29r/log"
+    # some scripts will fail unless this is set
+  # _29lg=YOUR_CHOICE_HERE/${_29team##*/}/log
+  # _29lg=/var/local/team/${_29team##*/}/log
+    # Declaring/hardcoding log area here.
+    # Probably *not* a site wide network-shared drive (=> create this dir on each host).
+    #
+    # Some scripts will fail unless this is set.
+    # Interactive env var _T [par dir of _29lg] derives from _29lg, as does _lg.)
+
+#-- end of user edits
+
+type -t _source >/dev/null \
+  && _source ${_29r}/package/${_29rev:-OOPs}/main/etc/_dirdefs.static \
+  ||  source ${_29r}/package/${_29rev:-OOPs}/main/etc/_dirdefs.static
+
+  # _dirdefs.static not intended to be edited by users.
+  # For an interactive shell it sets: _t, _eloc, and _T.
+  # less $_m/etc/_dirdefs.static
+
+
+## TBD:
+# This partly untested change might allow the support of /bin/dash:
+# 
+#   type _source >/dev/null 2>&1 \
+#     && _source ${_29r}/package/${_29rev:-OOPs}/main/etc/_dirdefs.static \
+#     || .      ${_29r}/package/${_29rev:-OOPs}/main/etc/_dirdefs.static

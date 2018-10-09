@@ -1,0 +1,3 @@
+/[0-9]+dta$
+/r[0-9]+$
+/makefile_noshar

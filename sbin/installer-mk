@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+set -eu
+
+# -------------------------------------------------------------------- 
+# Synopsis: Create single "friendly" tarfile for _29r tools.  
+# -------------------------------------------------------------------- 
+# Usage: $ourname [-A] [-d TAR_DIRPATHNAME]
+# -------------------------------------------------------------------- 
+# Options:
+#          -A       include "*.priv*" (private packages)
+#          -R       include rough files
+# -------------------------------------------------------------------- 
+
+# --------------------------------------------------------------------
+# $Source: /usr/local/7Rq/package/cur/main-2010.11.26/sbin/RCS/installer-mk._m4,v $
+# $Date: 2012/01/16 13:46:50 $ GMT    $Revision: 1.10 $
+# --------------------------------------------------------------------
+
+# ====================================================================
+# Copyright (c) 2011, 2012 Tom Rodman <Rodman.T.S@gmail.com>
+# --------------------------------------------------------------------
+
+# == Software License ==
+# This file is part of uqjau.
+#
+# uqjau is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# uqjau is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with uqjau.  If not, see <http://www.gnu.org/licenses/>.
+# ---
+
+# --------------------------------------------------------------------
+# Define dir var definitions for _29r tree
+#   for script located anywhere (ie not in _29r tree):
+# --------------------------------------------------------------------
+
+  eval "$(_29r_dirdefs)"
+
+  # after all hosts have newer bash, try:
+    # source <(_29r_dirdefs)
+    # (fails in env -i ... in older bash)
+#--
+
+ourname=${0##*/}
+
+# ==================================================
+# parse commandline switches
+# ==================================================
+opt_true=1 OPT_d=""
+while getopts RAd: opt_char
+do
+  # save info in an "OPT_*" env var.
+  test "$opt_char" != \? && eval OPT_${opt_char}="\"\${OPTARG:-$opt_true}\"" || false
+done
+shift $(( $OPTIND -1 ))
+unset opt_true opt_char
+
+project_name=uqjau
+
+arcdir=$(set -e;mkdir -p ${OPT_d:-/tmp};cd ${OPT_d:-/tmp}; pwd -P)
+  # convert to absolute path
+
+pk_all=$_29r/package/$_29rev/main/pk-all
+  # tool to create tar archive for packages
+
+setup=$_29r/package/$_29rev/main/sbin/setup
+INSTALL=$_29r/package/$_29rev/main/doc/INSTALL
+COPYING=$_29r/package/$_29rev/main/doc/COPYING
+README=$_29r/package/$_29rev/main/doc/README
+AUTHOR=$_29r/package/$_29rev/main/doc/AUTHOR
+NEWS=$_29r/package/$_29rev/main/doc/NEWS
+
+TMPDIR=$(mktemp -d /tmp/$ourname.XXXXXXXXX)
+projdir=$TMPDIR/$project_name
+mkdir $projdir
+
+trap 'rm -f $TMPDIR/$project_name/* ; rmdir $TMPDIR/$project_name $TMPDIR' EXIT
+
+installer=$arcdir/$project_name${OPT_R:+.ruff}${OPT_A:+.priv}.tar.gz
+  # our goal to create this
+
+(set -x;bash -x $pk_all ${OPT_R:+-R} ${OPT_A:+-A} -d $projdir  )
+  # creates pkgs.tar.gz in $projdir
+
+(set -x;tar ztf $projdir/pkgs.tar.gz)
+echo
+
+cp $AUTHOR $README $COPYING $setup $INSTALL $NEWS "$projdir"
+
+# tarring $(basename $projdir) from it's parent to $installer tar archive
+tar -C $TMPDIR -zcf $installer $project_name
+
+ls -log ${installer}

@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+set -eu
+
+# TBD: are both these traps required:
+  trap "" SIGTTIN
+    #       SIGTTIN   21,21,26    Stop    tty input for background process
+  trap "" SIGTTOU
+    #       SIGTTOU   22,22,27    Stop    tty output for background process
+
+trap "" HUP
+
+LOG=/tmp/foobar$$
+exec >$LOG 2>&1 0<&-
+
+while :;do
+  set -x
+  sleep 10
+  date
+done
+
+# -------------------------------------------------------------------- 
+# showing that init (pid = 1) becomes parent after you log out
+# -------------------------------------------------------------------- 
+
+#    # 16:47:57 Fri 120518 0j 15 29595 /usr/local/7Rq/package/cur/main-2010.11.26/doc/script/examples
+#    # odin rodmant $ ./background-or-daemon-simple.sh.templ &
+#    [1] 29669
+#    # 16:48:06 Fri 120518 1j 15 29595 /usr/local/7Rq/package/cur/main-2010.11.26/doc/script/examples
+#    # odin rodmant $ ps
+#    + command ps -wwH -o pid,ppid,user,tty,args
+#    + ps -wwH -o pid,ppid,user,tty,args
+#      PID  PPID USER     TT       COMMAND
+#    29595 29594 rodmant  pts/15   -bash
+#    29669 29595 rodmant  pts/15     /bin/bash ./background-or-daemon-simple.sh.templ
+#    29670 29669 rodmant  pts/15       sleep 10
+#    --snip
+#    # 16:48:07 Fri 120518 1j 15 29595 /usr/local/7Rq/package/cur/main-2010.11.26/doc/script/examples
+#    # odin rodmant $ exit
+#    logout
+#    Connection to localhost closed.
+#    # 16:48:32 Fri 120518 18j 1 4192 w0 /usr/local/7Rq/package/cur/main-2010.11.26/doc/script/examples
+#    # odin rodmant $ pp 29669
+#    + command ps -wwH -o pid,ppid,user,tty,args -p 29669
+#    + ps -wwH -o pid,ppid,user,tty,args -p 29669
+#      PID  PPID USER     TT       COMMAND
+#    29669     1 rodmant  ?        /bin/bash ./background-or-daemon-simple.sh.templ
+#    

@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+set -ue
+
+_SH_MIN_SYNOPSIS
+
+_SH_MIN_RCS_HEADER
+
+# ====================================================================
+# Copyright (c) 20XX Tom Rodman <Rodman.T.S@gmail.com>
+# --------------------------------------------------------------------
+
+# == Software License ==
+# This file is part of uqjau.
+#
+# uqjau is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# uqjau is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with uqjau.  If not, see <http://www.gnu.org/licenses/>.
+# ---
+
+
+_29R_DIRDEF
+
+#--
+
+# TBD/ are both needed?
+
+set -x
+find $(cd $_29c;pwd -P) $(cd $_29C;pwd -P) -maxdepth 1 -type l|
+  perl -ne 'm{(.*/)(.*)} && do {chomp $_;print "$_ $2\n"; } '|
+  sort -b -k2|uniq -f 1 -c |perl -ne 'print unless(m{^\s*1\s});'
+
+:
+
+find $_29pkg -type d -regex '.*/\(bin2?\|lib\)' |
+xargs sh -c 'find "$@" -maxdepth 1 -type f' leftscript |
+egrep -v '/@hold/|/makefile$|\.sw[op]'|$_29c/basename_dups_filter

@@ -1,0 +1,25 @@
+m4_divert(-1)
+m4_define(_frob,
+    [m4_pushdef([_baz_eb438a779e85ca], m4_echo(
+    [m4_pushdef([_bar], [m4_chomp_all([$1])m4_popdef([_bar])])m4_bpatsubst(_bar, [
+], [])]))m4_bpatsubst(_baz_eb438a779e85ca, [^[]*], [])])
+
+m4_divert(0)dnl
+before:dnl
+_frob([
+
+
+non_ws_first
+
+bob
+
+alice
+
+_bar
+non_ws_last
+
+
+
+])[]dnl
+m4_divert(-1)
+asdf
